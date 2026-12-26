@@ -87,6 +87,7 @@ import top.yukonga.miuix.kmp.icon.extended.Contacts
 import top.yukonga.miuix.kmp.icon.extended.Edit
 import top.yukonga.miuix.kmp.icon.extended.Hide
 import top.yukonga.miuix.kmp.icon.extended.Info
+import top.yukonga.miuix.kmp.icon.extended.Link
 import top.yukonga.miuix.kmp.icon.extended.Lock
 import top.yukonga.miuix.kmp.icon.extended.Photos
 import top.yukonga.miuix.kmp.icon.extended.Show
@@ -562,14 +563,27 @@ private fun Footer(onOpenSource: () -> Unit) {
                 textAlign = TextAlign.Center,
             )
         }
-        TextButton(
-            text = stringResource(R.string.source_link),
-            onClick = onOpenSource,
-            colors = ButtonDefaults.textButtonColorsPrimary(),
-            textStyle = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Medium),
-            insideMargin = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-            minHeight = 36.dp,
-        )
+        Spacer(Modifier.height(4.dp))
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(role = Role.Button, onClick = onOpenSource)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = MiuixIcons.Link,
+                contentDescription = null,
+                tint = colors.primary,
+                modifier = Modifier.size(15.dp),
+            )
+            Spacer(Modifier.width(5.dp))
+            Text(
+                text = stringResource(R.string.source_link),
+                style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Medium),
+                color = colors.primary,
+            )
+        }
         Text(
             text = stringResource(R.string.footer_version),
             style = MiuixTheme.textStyles.footnote2,
@@ -765,4 +779,3 @@ private fun errorMessageRes(code: String?): Int = when (code) {
     "internal_error" -> R.string.err_internal
     else -> R.string.err_generic
 }
-

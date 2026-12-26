@@ -18,7 +18,9 @@ getrandom = "0.2"
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-wasmi = { version = "2.0.6", default-features = false, features = ["stable", "std", "validate", "auto-dispatch"] }
+# portable-dispatch avoids the recursive tail-call executor path, which
+# overflowed worker-thread stacks on a real ARM64 Android device.
+wasmi = { version = "2.0.6", default-features = false, features = ["stable", "std", "validate", "portable-dispatch"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = "0.21.1"

@@ -201,6 +201,21 @@ impl Backend {
             .map_err(|err| AvatarError::Internal(format!("backend string was not UTF-8: {err}")))
     }
 
+    /// Some getters compute and store their buffer on the pointer call, so
+    /// they must be read pointer-first, exactly like the JS bridge does for
+    /// `uploadContentType()`.
+    fn read_string_pointer_first(
+        &mut self,
+        ptr_export: &str,
+        size_export: &str,
+    ) -> CoreResult<String> {
+        let ptr = self.call_i32(ptr_export)?;
+        let size = self.call_i32(size_export)?;
+        let bytes = self.memory_bytes(ptr, size)?;
+        String::from_utf8(bytes)
+            .map_err(|err| AvatarError::Internal(format!("backend string was not UTF-8: {err}")))
+    }
+
     fn read_output(&mut self) -> CoreResult<Vec<u8>> {
         self.read_buffer("output_ptr", "output_size")
     }
@@ -256,7 +271,7 @@ impl Backend {
     }
 
     pub fn upload_content_type(&mut self) -> CoreResult<String> {
-        self.read_string("upload_content_type_ptr", "upload_content_type_size")
+        self.read_string_pointer_first("upload_content_type_ptr", "upload_content_type_size")
     }
 
     pub fn start_login(&mut self, account: &str, password: &str) -> CoreResult<(i32, Vec<u8>)> {

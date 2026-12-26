@@ -20,6 +20,12 @@ Rust biên dịch sẵn trong APK. Giao diện dùng Jetpack Compose và thư vi
 > bạn. Giao thức có thể thay đổi bất cứ lúc nào và việc dùng công cụ không chính thức có thể
 > không nằm trong Điều khoản dịch vụ của Garena — hãy cân nhắc trước khi dùng.
 
+<p align="center">
+  <img src="docs/screenshot-main.png" width="310" alt="Giao diện Garena Avatar Changer trên Xiaomi Mi 10S, chế độ tối" />
+  <br />
+  <sub>Ảnh chụp trên Xiaomi Mi 10S (Android 15), chế độ tối.</sub>
+</p>
+
 ## Tính năng
 
 - **Chỉ một APK**: không cần cài Python, Node.js, Termux hay module root.
@@ -28,8 +34,9 @@ Rust biên dịch sẵn trong APK. Giao diện dùng Jetpack Compose và thư vi
   Hỗ trợ JPG, PNG, WebP, GIF, BMP; ảnh HEIC/HEIF hoặc ảnh quá lớn được xử lý qua bộ giải mã của Android.
 - **Xác minh Garena**: nếu máy chủ yêu cầu captcha, app hiện đúng ảnh xác minh và cho nhập lại.
 - **Giao diện Miuix**: theo sáng/tối của hệ thống, thẻ bo tròn, trường nhập, nút và hộp thoại Miuix.
-- **Không lưu thông tin đăng nhập**: không ghi mật khẩu ra bộ nhớ máy, không SharedPreferences,
-  không log, không analytics, không quảng cáo. Mật khẩu bị xoá khỏi màn hình sau khi thành công.
+- **Không lưu thông tin đăng nhập xuống thiết bị**: không ghi mật khẩu ra tệp, không
+  SharedPreferences, không log, không analytics, không quảng cáo. Mật khẩu bị xoá khỏi màn hình
+  sau khi thành công.
 - **Không xin quyền thừa**: chỉ `INTERNET`; ảnh được chọn qua trình chọn ảnh của hệ thống nên
   không cần quyền đọc bộ nhớ.
 
@@ -123,10 +130,13 @@ cargo test --locked
 ```
 
 Repo có 18 unit test cho backend WASM, khung GXX, HTTP (Content-Length/chunked), xử lý ảnh, JSON
-API và xoá phiên captcha. Trong quá trình phát triển, lõi đã gọi thử đăng nhập tới Garena bằng một
-tài khoản giả và nhận đúng phản hồi `login_rejected`; APK đã được build, kiểm tra manifest/quyền/
-JNI/chữ ký. **Chưa thể xác minh bước tải ảnh và cập nhật avatar thành công bằng tài khoản Garena
-thật trong môi trường build** — bước này cần bạn tự kiểm tra trên máy.
+API và xoá phiên captcha. Quá trình phát triển còn gọi thử đăng nhập tới Garena bằng tài khoản giả
+và nhận đúng phản hồi `login_rejected`; APK được kiểm tra manifest/quyền/JNI/chữ ký.
+
+**Đã kiểm thử end-to-end trên máy thật** (Xiaomi Mi 10S, Android 15, arm64-v8a): chọn ảnh JPG →
+đăng nhập → upload header và 3 chunk ảnh → Garena trả `upload_complete` → giao diện báo thành công
+và xoá mật khẩu khỏi ô nhập. Nhánh captcha đã được hiện thực theo client gốc nhưng chưa xuất hiện
+trong lần kiểm thử này.
 
 ## Cấu trúc repo
 
@@ -144,9 +154,9 @@ docs/                ảnh đại diện nguồn
 
 - Phụ thuộc giao thức và máy chủ Garena; Garena thay đổi là app có thể ngừng hoạt động.
 - Tài khoản có xác minh bổ sung, OTP riêng hoặc bị Garena yêu cầu bước khác có thể không đổi được.
+- Nhánh captcha được hiện thực theo client gốc nhưng chưa được kiểm thử thực tế.
 - App không chạy nền: hãy giữ app mở đến khi có thông báo thành công.
 - Giao diện hiện bằng tiếng Việt.
-- Bước upload/cập nhật avatar thật chưa được kiểm thử thành công trong quá trình phát triển.
 
 ## Giấy phép và ghi công
 
