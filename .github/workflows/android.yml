@@ -36,13 +36,16 @@ jobs:
         with:
           tool: cargo-ndk@4.1.2
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager --install "platforms;android-37.0" "build-tools;36.1.0" "ndk;29.0.14206865"
+          # The Ubuntu runner already ships the Android SDK. Avoid the outdated
+          # android-actions/setup-android@v3 action (it tries to install the
+          # removed "tools" package); call its sdkmanager directly instead.
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -path '*/bin/sdkmanager' -type f 2>/dev/null | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;36.1.0" "ndk;29.0.14206865"
 
       - name: Run Rust tests
         run: cargo test --locked
@@ -83,4 +86,3 @@ jobs:
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
             || gh release create "$GITHUB_REF_NAME" --title "Garena Avatar Changer $GITHUB_REF_NAME" --generate-notes
           gh release upload "$GITHUB_REF_NAME" dist/*.apk --clobber
-
