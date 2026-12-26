@@ -285,9 +285,8 @@ mod tests {
         let port = listener.local_addr().unwrap().port();
         let handle = thread::spawn(move || {
             let (mut stream, _) = listener.accept().unwrap();
-            let mut buf = [0u8; 4096];
-            let n = stream.read(&mut buf).unwrap();
-            let request = String::from_utf8_lossy(&buf[..n]);
+            let request_bytes = read_http_request(&mut stream);
+            let request = String::from_utf8_lossy(&request_bytes);
             assert!(request.starts_with("POST /upload HTTP/1.1\r\n"));
             assert!(request.contains("Content-Type: multipart/form-data; boundary=xyz\r\n"));
             assert!(request.ends_with("\r\n\r\npayload"));
@@ -306,5 +305,37 @@ mod tests {
         .unwrap();
         assert_eq!(response.status, 200);
         handle.join().unwrap();
+    }
+
+    /// Reads headers and exactly Content-Length body bytes. A single `read`
+    /// is not enough because headers and body can arrive in separate writes.
+    fn read_http_request(stream: &mut TcpStream) -> Vec<u8> {
+        let mut request = Vec::new();
+        let mut buffer = [0u8; 4096];
+        let mut expected_length = None;
+        loop {
+            let read = stream.read(&mut buffer).unwrap();
+            if read == 0 {
+                break;
+            }
+            request.extend_from_slice(&buffer[..read]);
+            if expected_length.is_none() {
+                if let Some(header_end) = request.windows(4).position(|w| w == b"\r\n\r\n") {
+                    let headers = String::from_utf8_lossy(&request[..header_end]);
+                    let content_length = headers
+                        .lines()
+                        .find_map(|line| {
+                            line.strip_prefix("Content-Length: ")
+                                .and_then(|value| value.trim().parse::<usize>().ok())
+                        })
+                        .unwrap_or(0);
+                    expected_length = Some(header_end + 4 + content_length);
+                }
+            }
+            if expected_length.is_some_and(|end| request.len() >= end) {
+                break;
+            }
+        }
+        request
     }
 }
