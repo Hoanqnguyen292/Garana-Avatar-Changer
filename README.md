@@ -2,8 +2,8 @@
 
 Đổi avatar Garena trên **Android và iPhone** — gọn nhẹ, không cần root, jailbreak, Termux, Node.js hay cài thêm gói nào.
 
-[![Tải APK](https://img.shields.io/badge/APK-v1.1.0-E8894A?logo=android&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
-[![Tải IPA](https://img.shields.io/badge/IPA-v1.1.0-0A84FF?logo=apple&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
+[![Tải APK](https://img.shields.io/badge/APK-v1.1.1-E8894A?logo=android&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
+[![Tải IPA](https://img.shields.io/badge/IPA-v1.1.1-0A84FF?logo=apple&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
 ![Android 9+](https://img.shields.io/badge/Android-9%2B%20(API%2028)-3DDC84?logo=android&logoColor=white)
 ![iOS 15+](https://img.shields.io/badge/iOS-15%2B-000000?logo=apple&logoColor=white)
 ![Rust core](https://img.shields.io/badge/Core-Rust-B7410E?logo=rust&logoColor=white)
@@ -26,7 +26,7 @@ SwiftUI tối giản, cùng bố cục và luồng thao tác.
 <p align="center">
   <img src="docs/screenshot-main.png" width="310" alt="Giao diện Garana Avatar Changer trên Xiaomi Mi 10S, chế độ tối" />
   <br />
-  <sub>Ảnh chụp giao diện Android (bản v1.0.0; sẽ cập nhật sau khi phát hành v1.1.0).</sub>
+  <sub>Ảnh chụp giao diện Android (bản v1.0.0; sẽ cập nhật sau khi phát hành v1.1.1).</sub>
 </p>
 
 ## Tính năng
@@ -124,7 +124,7 @@ export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/29.0.14206865"
 export JAVA_HOME=/duong/dan/jdk-17
 
 python3 scripts/build_android.py --release \
-  --out Final/GaranaAvatarChanger-v1.1.0.apk
+  --out Final/GaranaAvatarChanger-v1.1.1.apk
 ```
 
 Script tự build `.so` cho ba ABI bằng `cargo ndk`, gọi Gradle wrapper (Compose + Miuix) và sao chép
@@ -137,14 +137,14 @@ script sẽ cảnh báo.
 Yêu cầu: macOS có Xcode + Rust (`rustup target add aarch64-apple-ios`).
 
 ```bash
-bash ios/build_ios.sh v1.1.0
+bash ios/build_ios.sh v1.1.1
 # hoặc chỉ build Rust cho iOS:
 cargo build --release --locked --target aarch64-apple-ios
 # rồi mở ios/GaranaAvatar.xcodeproj trong Xcode để chạy trên máy thật.
 ```
 
 `ios/build_ios.sh` build `libgarena_avatar_core.a`, gọi `xcodebuild` với `CODE_SIGNING_ALLOWED=NO`
-rồi đóng gói `Payload/GaranaAvatar.app` thành `dist/GaranaAvatarChanger-v1.1.0.ipa`.
+rồi đóng gói `Payload/GaranaAvatar.app` thành `dist/GaranaAvatarChanger-v1.1.1.ipa`.
 Trên Windows không build hay chạy thử được bản iOS; mọi lỗi biên dịch Rust/Swift chỉ thấy trên CI.
 
 ### Ký bản phát hành Android
@@ -154,7 +154,7 @@ export ANDROID_KEYSTORE_PATH=/duong/dan/release.jks
 export ANDROID_KEYSTORE_PASSWORD=...
 export ANDROID_KEY_ALIAS=garana-avatar
 export ANDROID_KEY_PASSWORD=...
-python3 scripts/build_android.py --release --out Final/GaranaAvatarChanger-v1.1.0.apk
+python3 scripts/build_android.py --release --out Final/GaranaAvatarChanger-v1.1.1.apk
 ```
 
 Không commit keystore hay mật khẩu. Workflow GitHub Actions dùng các secret
@@ -199,12 +199,12 @@ Mỗi lần gắn tag `v*`, workflow `.github/workflows/release.yml` chạy 3 jo
 1. Nếu đổi phiên bản, cập nhật đồng bộ: `versionCode`/`versionName` và `CURRENT_PROJECT_VERSION`/
    `MARKETING_VERSION` trong `android/app/build.gradle.kts` + `ios/GaranaAvatar.xcodeproj/project.pbxproj`,
    `version` trong `Cargo.toml` + `Cargo.lock`, `VERSION` trong `scripts/build_android.py`, và chuỗi
-   `footer_version` trong `android/app/src/main/res/values/strings.xml`. Bản v1.1.0 đã đồng bộ sẵn.
+   `footer_version` trong `android/app/src/main/res/values/strings.xml`. Bản v1.1.1 đã đồng bộ sẵn.
 2. Commit và push `main`:
 
    ```bash
    git add -A
-   git commit -m "release: Garana Avatar Changer v1.1.0"
+   git commit -m "release: Garana Avatar Changer v1.1.1"
    git push origin main
    ```
 
@@ -213,8 +213,8 @@ Mỗi lần gắn tag `v*`, workflow `.github/workflows/release.yml` chạy 3 jo
 3. Tạo tag và push tag:
 
    ```bash
-   git tag -a v1.1.0 -m "Garana Avatar Changer v1.1.0"
-   git push origin v1.1.0
+   git tag -a v1.1.1 -m "Garana Avatar Changer v1.1.1"
+   git push origin v1.1.1
    ```
 
 4. Vào tab **Actions** theo dõi workflow **Release**. Khi cả `android` và `ios` xanh, job `release`
@@ -223,8 +223,8 @@ Mỗi lần gắn tag `v*`, workflow `.github/workflows/release.yml` chạy 3 jo
    xoá tag cũ rồi tạo lại:
 
    ```bash
-   git tag -d v1.1.0
-   git push origin :refs/tags/v1.1.0
+   git tag -d v1.1.1
+   git push origin :refs/tags/v1.1.1
    ```
 
 Không cần secret Apple cho IPA không ký. Runner macOS miễn phí với repo công khai; repo riêng tốn
@@ -271,14 +271,14 @@ thành **Garana Avatar Changer**.
 ### Giai đoạn 1 — Đổi tên và biểu tượng
 
 - [x] Đổi tên app thành `Garana Avatar Changer` trong `strings.xml` (`app_name`, `hero_title`),
-  tên package thành `io.github.yakayna.garanaavatar` (đổi cả `applicationId` trong
-  `android/app/build.gradle.kts`), nâng `versionName` lên `1.1.0` (`versionCode` 2).
+  tên package thành `io.github.hoanqnguyen292.garanaavatar` (đổi cả `applicationId` trong
+  `android/app/build.gradle.kts`), nâng `versionName` lên `1.1.1` (`versionCode` 3).
 - [x] Vẽ bộ biểu tượng mới từ `icon-android.png` / `icon-apple.png`: `ic_launcher_foreground.png`,
   `app_avatar.jpg`, ảnh trong `docs/`, icon iOS `AppIcon-1024.png` (xem `scripts/gen_icons.py`).
 - [x] Giữ nguyên `LICENSE` gốc và dòng bản quyền của Yakayna; thêm dòng bản quyền của bạn cho
   phần sửa đổi vào `NOTICE` và README.
 - [ ] Cập nhật ảnh chụp màn hình và mô tả trong README (mô tả đã cập nhật; ảnh chụp cần chụp lại
-  từ máy thật sau khi cài bản v1.1.0).
+  từ máy thật sau khi cài bản v1.1.1).
 
 ### Giai đoạn 2 — Cầu nối iOS cho lõi Rust
 

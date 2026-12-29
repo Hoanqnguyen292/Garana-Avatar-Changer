@@ -27,7 +27,7 @@
     <string name="action_submitting">Đang xử lý…</string>
     <string name="privacy_note">Không lưu mật khẩu · Kết nối trực tiếp đến Garena</string>
     <string name="source_link">Mã nguồn mở trên GitHub</string>
-    <string name="footer_version">Rust core 1.1.0 · Giao thức Garena 1.0</string>
+    <string name="footer_version">Rust core 1.1.1 · Giao thức Garena 1.0</string>
 
     <string name="captcha_title">Xác minh Garena</string>
     <string name="captcha_summary">Garena yêu cầu mã xác minh. Nhập mã trong ảnh để tiếp tục.</string>

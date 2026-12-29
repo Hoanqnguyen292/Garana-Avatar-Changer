@@ -1,4 +1,4 @@
-package io.github.yakayna.garanaavatar
+package io.github.hoanqnguyen292.garanaavatar
 
 import android.app.Application
 import android.graphics.Bitmap

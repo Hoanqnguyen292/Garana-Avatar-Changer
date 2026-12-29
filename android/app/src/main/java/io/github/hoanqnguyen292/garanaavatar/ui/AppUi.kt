@@ -1,4 +1,4 @@
-package io.github.yakayna.garanaavatar.ui
+package io.github.hoanqnguyen292.garanaavatar.ui
 
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -68,9 +68,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.yakayna.garanaavatar.CaptchaPrompt
-import io.github.yakayna.garanaavatar.MainViewModel
-import io.github.yakayna.garanaavatar.R
+import io.github.hoanqnguyen292.garanaavatar.CaptchaPrompt
+import io.github.hoanqnguyen292.garanaavatar.MainViewModel
+import io.github.hoanqnguyen292.garanaavatar.R
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card

@@ -13,6 +13,7 @@
 *.idsig
 *.keystore
 *.jks
+*.b64
 /local-signing/
 /android/.gradle/
 /android/.kotlin/

@@ -1,3 +1,3 @@
 # Methods in this class are resolved by name from Rust through JNI.
--keep class io.github.yakayna.garanaavatar.Native { *; }
+-keep class io.github.hoanqnguyen292.garanaavatar.Native { *; }
 
