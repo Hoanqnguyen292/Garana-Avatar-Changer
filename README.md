@@ -2,8 +2,8 @@
 
 Đổi avatar Garena trên **Android và iPhone** — gọn nhẹ, không cần root, jailbreak, Termux, Node.js hay cài thêm gói nào.
 
-[![Tải APK](https://img.shields.io/badge/APK-v1.1.0-E8894A?logo=android&logoColor=white)](https://github.com/Yakayna/Garena-Avatar-Changer/releases/latest)
-[![Tải IPA](https://img.shields.io/badge/IPA-v1.1.0-0A84FF?logo=apple&logoColor=white)](https://github.com/Yakayna/Garena-Avatar-Changer/releases/latest)
+[![Tải APK](https://img.shields.io/badge/APK-v1.1.0-E8894A?logo=android&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
+[![Tải IPA](https://img.shields.io/badge/IPA-v1.1.0-0A84FF?logo=apple&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
 ![Android 9+](https://img.shields.io/badge/Android-9%2B%20(API%2028)-3DDC84?logo=android&logoColor=white)
 ![iOS 15+](https://img.shields.io/badge/iOS-15%2B-000000?logo=apple&logoColor=white)
 ![Rust core](https://img.shields.io/badge/Core-Rust-B7410E?logo=rust&logoColor=white)
@@ -48,7 +48,7 @@ SwiftUI tối giản, cùng bố cục và luồng thao tác.
 
 ### Android
 
-1. Tải APK ở mục [**Releases**](https://github.com/Yakayna/Garena-Avatar-Changer/releases/latest).
+1. Tải APK ở mục [**Releases**](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest).
 2. Mở APK và cho phép cài đặt từ nguồn này nếu Android hỏi.
 3. Mở **Garana Avatar Changer**, chạm **Chọn ảnh** và chọn ảnh đại diện.
 4. Nhập tài khoản và mật khẩu Garena, bấm **Đổi avatar**.
@@ -57,7 +57,7 @@ SwiftUI tối giản, cùng bố cục và luồng thao tác.
 
 ### iPhone
 
-1. Tải tệp **IPA** (bản **chưa ký**) ở mục [**Releases**](https://github.com/Yakayna/Garena-Avatar-Changer/releases/latest).
+1. Tải tệp **IPA** (bản **chưa ký**) ở mục [**Releases**](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest).
 2. Tự ký và cài bằng Sideloadly, AltStore Classic hoặc iPASide trên Windows (qua cáp USB/Wi-Fi),
    hoặc AltStore/SideStore trên iOS. Xem thêm mục **Giai đoạn 5** bên dưới.
 3. Mở **Garana Avatar Changer** và dùng các bước 3–6 giống bản Android.

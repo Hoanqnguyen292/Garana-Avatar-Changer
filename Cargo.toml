@@ -5,7 +5,7 @@ edition = "2021"
 rust-version = "1.88"
 license = "MIT"
 description = "Rust core for Garana Avatar Changer: login, signing bridge, image preparation and avatar upload."
-repository = "https://github.com/Yakayna/Garena-Avatar-Changer"
+repository = "https://github.com/Hoanqnguyen292/Garana-Avatar-Changer"
 publish = false
 
 [lib]

@@ -94,7 +94,7 @@ import top.yukonga.miuix.kmp.icon.extended.Show
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-private const val SOURCE_URL = "https://github.com/Yakayna/Garena-Avatar-Changer"
+private const val SOURCE_URL = "https://github.com/Hoanqnguyen292/Garana-Avatar-Changer"
 
 @Composable
 fun AvatarApp(vm: MainViewModel) {

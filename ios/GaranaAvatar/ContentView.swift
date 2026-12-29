@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-private let sourceURL = URL(string: "https://github.com/Yakayna/Garena-Avatar-Changer")!
+private let sourceURL = URL(string: "https://github.com/Hoanqnguyen292/Garana-Avatar-Changer")!
 
 private enum Field: Hashable {
     case username
