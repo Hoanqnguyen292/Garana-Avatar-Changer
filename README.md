@@ -24,9 +24,11 @@ SwiftUI tối giản, cùng bố cục và luồng thao tác.
 > không nằm trong Điều khoản dịch vụ của Garena — hãy cân nhắc trước khi dùng.
 
 <p align="center">
-  <img src="docs/screenshot-main.png" width="310" alt="Giao diện Garana Avatar Changer trên Xiaomi Mi 10S, chế độ tối" />
+  <img src="Screenshot-android.jpg" width="270" alt="Giao diện Garana Avatar Changer trên Android, chế độ tối" />
+  &nbsp;&nbsp;
+  <img src="Screenshot-iphone.jpg" width="270" alt="Giao diện Garana Avatar Changer trên iPhone, chế độ tối" />
   <br />
-  <sub>Ảnh chụp giao diện Android (bản v1.0.0; sẽ cập nhật sau khi phát hành v1.2.0).</sub>
+  <sub>Giao diện Garana Avatar Changer v1.2.0: Android (trái) và iPhone (phải), chế độ tối.</sub>
 </p>
 
 ## Tính năng
@@ -263,6 +265,7 @@ ios/                 ứng dụng iOS: SwiftUI + Xcode project + build_ios.sh
 scripts/             build_android.py, gen_icons.py
 tests/fixtures/      ảnh mẫu cho unit test
 docs/                ảnh đại diện nguồn
+Screenshot-android.jpg, Screenshot-iphone.jpg  ảnh chụp màn hình cho README
 icon-android.png     artwork nguồn cho icon/ảnh Android
 icon-apple.png       artwork nguồn cho icon/ảnh iOS
 .github/workflows/   release.yml: test Rust → build APK + IPA song song → ký → release khi gắn tag
@@ -283,8 +286,8 @@ thành **Garana Avatar Changer**.
   `app_avatar.jpg`, ảnh trong `docs/`, icon iOS `AppIcon-1024.png` (xem `scripts/gen_icons.py`).
 - [x] Giữ nguyên `LICENSE` gốc và dòng bản quyền của Yakayna; thêm dòng bản quyền của bạn cho
   phần sửa đổi vào `NOTICE` và README.
-- [ ] Cập nhật ảnh chụp màn hình và mô tả trong README (mô tả đã cập nhật; ảnh chụp cần chụp lại
-  từ máy thật sau khi cài bản v1.2.0).
+- [x] Cập nhật ảnh chụp màn hình Android và iPhone cùng mô tả trong README
+  (`Screenshot-android.jpg`, `Screenshot-iphone.jpg`).
 
 ### Giai đoạn 2 — Cầu nối iOS cho lõi Rust
 
@@ -340,7 +343,8 @@ thành **Garana Avatar Changer**.
 - [ ] Thử nhánh captcha (chưa từng chạy thực tế ở bản Android).
 - [ ] Kiểm tra mật khẩu bị xoá khỏi ô nhập sau khi thành công.
 - [ ] Xác nhận không có lỗi ATS hay HTTP bị chặn trên iPhone.
-- [ ] Chụp lại `docs/screenshot-main.png` với tên app mới.
+- [x] Chụp ảnh màn hình Android và iPhone với tên app mới cho README
+  (`Screenshot-android.jpg`, `Screenshot-iphone.jpg`).
 
 ### Rủi ro
 
@@ -357,6 +361,17 @@ thành **Garana Avatar Changer**.
 - App không chạy nền: hãy giữ app mở đến khi có thông báo thành công.
 - Bản iOS phát hành dưới dạng IPA chưa ký; cần tự ký lại (Apple ID miễn phí hết hạn sau 7 ngày).
 - Giao diện hiện bằng tiếng Việt.
+
+## Contributors
+
+<p align="left">
+  <a href="https://github.com/Hoanqnguyen292">
+    <img src="https://github.com/Hoanqnguyen292.png" width="96" alt="Hoanqnguyen292" />
+  </a>
+</p>
+
+- **[Hoanqnguyen292](https://github.com/Hoanqnguyen292)** — chủ dự án, phát triển ứng dụng Android/iOS, giao diện, CI và phát hành.
+- **[Yakayna](https://github.com/Yakayna)** — tác giả mã nguồn gốc.
 
 ## Giấy phép và ghi công
 
