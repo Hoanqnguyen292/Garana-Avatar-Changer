@@ -10,6 +10,7 @@ import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.util.Base64
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -263,6 +264,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun normalizeWithAndroid(raw: ByteArray): ByteArray? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+        return normalizeWithImageDecoder(raw)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.P)
+    private fun normalizeWithImageDecoder(raw: ByteArray): ByteArray? {
         return try {
             val source = ImageDecoder.createSource(ByteBuffer.wrap(raw))
             val decoded = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->

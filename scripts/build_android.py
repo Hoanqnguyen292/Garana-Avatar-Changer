@@ -18,8 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ANDROID = ROOT / "android"
-VERSION = "1.2.0"
-ABIS = ("arm64-v8a", "armeabi-v7a", "x86_64")
+VERSION = "1.2.1"
+ABIS = ("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
 DEFAULT_NDK = "29.0.14206865"
 
 
@@ -112,7 +112,7 @@ def build_rust(env: dict[str, str]) -> None:
         "-o",
         str(jni_libs),
         "--platform",
-        "28",
+        "24",
         "build",
         "--release",
         "--locked",

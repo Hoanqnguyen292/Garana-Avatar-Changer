@@ -2,9 +2,9 @@
 
 Đổi avatar Garena trên **Android và iPhone** — gọn nhẹ, không cần root, jailbreak, Termux, Node.js hay cài thêm gói nào.
 
-[![Tải APK](https://img.shields.io/badge/APK-v1.2.0-E8894A?logo=android&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
-[![Tải IPA](https://img.shields.io/badge/IPA-v1.2.0-0A84FF?logo=apple&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
-![Android 9+](https://img.shields.io/badge/Android-9%2B%20(API%2028)-3DDC84?logo=android&logoColor=white)
+[![Tải APK](https://img.shields.io/badge/APK-v1.2.1-E8894A?logo=android&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
+[![Tải IPA](https://img.shields.io/badge/IPA-v1.2.1-0A84FF?logo=apple&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
+![Android 7+](https://img.shields.io/badge/Android-7%2B%20(API%2024)-3DDC84?logo=android&logoColor=white)
 ![iOS 15+](https://img.shields.io/badge/iOS-15%2B-000000?logo=apple&logoColor=white)
 ![Rust core](https://img.shields.io/badge/Core-Rust-B7410E?logo=rust&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Compose%20%2B%20Miuix%20%7C%20SwiftUI-2EE6C5)
@@ -28,7 +28,7 @@ SwiftUI tối giản, cùng bố cục và luồng thao tác.
   &nbsp;&nbsp;
   <img src="Screenshot-iphone.jpg" width="270" alt="Giao diện Garana Avatar Changer trên iPhone, chế độ tối" />
   <br />
-  <sub>Giao diện Garana Avatar Changer v1.2.0: Android (trái) và iPhone (phải), chế độ tối.</sub>
+  <sub>Giao diện Garana Avatar Changer: Android (trái) và iPhone (phải), chế độ tối.</sub>
 </p>
 
 ## Tính năng
@@ -37,7 +37,7 @@ SwiftUI tối giản, cùng bố cục và luồng thao tác.
 - **Ba bước**: chọn ảnh → nhập tài khoản/mật khẩu → đổi avatar.
 - **Tối ưu ảnh tự động**: xoay theo EXIF, cắt vuông ở giữa, đưa về 512 × 512 px trước khi tải lên.
   Android hỗ trợ JPG, PNG, WebP, GIF, BMP; ảnh HEIC/HEIF hoặc ảnh quá lớn được xử lý qua bộ giải mã
-  của hệ điều hành (Android `ImageDecoder`, iOS `ImageIO`).
+  của hệ điều hành (Android 9+ dùng `ImageDecoder`, iOS dùng `ImageIO`).
 - **Xác minh Garena**: nếu máy chủ yêu cầu captcha, app hiện đúng ảnh xác minh và cho nhập lại.
 - **Giao diện đồng bộ với biểu tượng**: bảng màu xanh ngọc/đen lấy từ `icon-android.png` và
   `icon-apple.png`; Android dùng Miuix (thẻ bo tròn, trường nhập, nút, hộp thoại), iOS dùng SwiftUI
@@ -69,9 +69,9 @@ SwiftUI tối giản, cùng bố cục và luồng thao tác.
    hoặc AltStore/SideStore trên iOS. Xem thêm mục **Giai đoạn 5** bên dưới.
 3. Mở **Garana Avatar Changer** và dùng các bước 3–6 giống bản Android.
 
-**Yêu cầu:** Android 9 trở lên (API 28) hoặc iOS 15 trở lên, có kết nối Internet. APK hỗ trợ
-`arm64-v8a`, `armeabi-v7a` và `x86_64` (không hỗ trợ thiết bị chỉ có `x86` 32-bit). IPA chỉ chứa
-`arm64` cho iPhone thật.
+**Yêu cầu:** Android 7.0 trở lên (API 24) hoặc iOS 15 trở lên, có kết nối Internet. APK hỗ trợ
+đủ 4 kiến trúc: `arm64-v8a`, `armeabi-v7a` (Android 32-bit), `x86_64` và `x86` (giả lập BlueStacks,
+LDPlayer, Nox, Android Emulator...). IPA chỉ chứa `arm64` cho iPhone thật.
 
 > [!NOTE]
 > Ảnh đại diện mới có thể cần một lúc hoặc cần đăng nhập lại Garena mới hiển thị. Nếu tài khoản
@@ -124,7 +124,7 @@ Yêu cầu: Rust ≥ 1.88, `cargo-ndk` 4.1.2, JDK 17, Python 3.10+, Android SDK 
 Build-Tools `36.1.0`, NDK `29.0.14206865`.
 
 ```bash
-rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
 cargo install cargo-ndk --version 4.1.2 --locked
 
 export ANDROID_HOME=/duong/dan/Android/Sdk
@@ -132,10 +132,11 @@ export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/29.0.14206865"
 export JAVA_HOME=/duong/dan/jdk-17
 
 python3 scripts/build_android.py --release \
-  --out Final/GaranaAvatarChanger-v1.2.0.apk
+  --out Final/GaranaAvatarChanger-v1.2.1.apk
 ```
 
-Script tự build `.so` cho ba ABI bằng `cargo ndk`, gọi Gradle wrapper (Compose + Miuix) và sao chép
+Script tự build `.so` cho bốn ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) bằng `cargo ndk`,
+gọi Gradle wrapper (Compose + Miuix) và sao chép
 APK ra thư mục đích. Trên Windows cần MSVC Build Tools (Desktop development with C++) hoặc toolchain
 GNU + MinGW64. Nếu không đặt biến môi trường ký, bản release sẽ được ký bằng debug keystore và
 script sẽ cảnh báo.
@@ -145,14 +146,14 @@ script sẽ cảnh báo.
 Yêu cầu: macOS có Xcode + Rust (`rustup target add aarch64-apple-ios`).
 
 ```bash
-bash ios/build_ios.sh v1.2.0
+bash ios/build_ios.sh v1.2.1
 # hoặc chỉ build Rust cho iOS:
 cargo build --release --locked --target aarch64-apple-ios
 # rồi mở ios/GaranaAvatar.xcodeproj trong Xcode để chạy trên máy thật.
 ```
 
 `ios/build_ios.sh` build `libgarena_avatar_core.a`, gọi `xcodebuild` với `CODE_SIGNING_ALLOWED=NO`
-rồi đóng gói `Payload/GaranaAvatar.app` thành `dist/GaranaAvatarChanger-v1.2.0.ipa`.
+rồi đóng gói `Payload/GaranaAvatar.app` thành `dist/GaranaAvatarChanger-v1.2.1.ipa`.
 Trên Windows không build hay chạy thử được bản iOS; mọi lỗi biên dịch Rust/Swift chỉ thấy trên CI.
 
 ### Ký bản phát hành Android
@@ -162,7 +163,7 @@ export ANDROID_KEYSTORE_PATH=/duong/dan/release.jks
 export ANDROID_KEYSTORE_PASSWORD=...
 export ANDROID_KEY_ALIAS=garana-avatar
 export ANDROID_KEY_PASSWORD=...
-python3 scripts/build_android.py --release --out Final/GaranaAvatarChanger-v1.2.0.apk
+python3 scripts/build_android.py --release --out Final/GaranaAvatarChanger-v1.2.1.apk
 ```
 
 Không commit keystore hay mật khẩu. Workflow GitHub Actions dùng các secret
@@ -207,12 +208,12 @@ Mỗi lần gắn tag `v*`, workflow `.github/workflows/release.yml` chạy 3 jo
 1. Nếu đổi phiên bản, cập nhật đồng bộ: `versionCode`/`versionName` và `CURRENT_PROJECT_VERSION`/
    `MARKETING_VERSION` trong `android/app/build.gradle.kts` + `ios/GaranaAvatar.xcodeproj/project.pbxproj`,
    `version` trong `Cargo.toml` + `Cargo.lock`, `VERSION` trong `scripts/build_android.py`, và chuỗi
-   `footer_version` trong `android/app/src/main/res/values/strings.xml`. Bản v1.2.0 đã đồng bộ sẵn.
+   `footer_version` trong `android/app/src/main/res/values/strings.xml`. Bản v1.2.1 đã đồng bộ sẵn.
 2. Commit và push `main`:
 
    ```bash
    git add -A
-   git commit -m "release: Garana Avatar Changer v1.2.0"
+   git commit -m "release: Garana Avatar Changer v1.2.1"
    git push origin main
    ```
 
@@ -221,8 +222,8 @@ Mỗi lần gắn tag `v*`, workflow `.github/workflows/release.yml` chạy 3 jo
 3. Tạo tag và push tag:
 
    ```bash
-   git tag -a v1.2.0 -m "Garana Avatar Changer v1.2.0"
-   git push origin v1.2.0
+   git tag -a v1.2.1 -m "Garana Avatar Changer v1.2.1"
+   git push origin v1.2.1
    ```
 
 4. Vào tab **Actions** theo dõi workflow **Release**. Khi cả `android` và `ios` xanh, job `release`
@@ -231,8 +232,8 @@ Mỗi lần gắn tag `v*`, workflow `.github/workflows/release.yml` chạy 3 jo
    xoá tag cũ rồi tạo lại:
 
    ```bash
-   git tag -d v1.2.0
-   git push origin :refs/tags/v1.2.0
+   git tag -d v1.2.1
+   git push origin :refs/tags/v1.2.1
    ```
 
 Không cần secret Apple cho IPA không ký. Runner macOS miễn phí với repo công khai; repo riêng tốn
@@ -281,7 +282,7 @@ thành **Garana Avatar Changer**.
 
 - [x] Đổi tên app thành `Garana Avatar Changer` trong `strings.xml` (`app_name`, `hero_title`),
   tên package thành `io.github.hoanqnguyen292.garanaavatar` (đổi cả `applicationId` trong
-  `android/app/build.gradle.kts`), nâng `versionName` lên `1.2.0` (`versionCode` 4).
+  `android/app/build.gradle.kts`), nâng `versionName` lên `1.2.1` (`versionCode` 5).
 - [x] Vẽ bộ biểu tượng mới từ `icon-android.png` / `icon-apple.png`: `ic_launcher_foreground.png`,
   `app_avatar.jpg`, ảnh trong `docs/`, icon iOS `AppIcon-1024.png` (xem `scripts/gen_icons.py`).
 - [x] Giữ nguyên `LICENSE` gốc và dòng bản quyền của Yakayna; thêm dòng bản quyền của bạn cho
@@ -391,7 +392,7 @@ không được Garena bảo trợ.
 
 ---
 
-**English:** An unofficial Android 9+ and iOS 15+ app that changes your Garena avatar using a shared
+**English:** An unofficial Android 7+ (arm64-v8a, armeabi-v7a, x86_64, x86) and iOS 15+ app that changes your Garena avatar using a shared
 Rust core. Android uses Compose + Miuix; iOS uses SwiftUI and calls the same core through the C ABI in
 `include/garana.h`. No root, jailbreak, Termux or Node.js is required. Credentials are sent directly to
 Garena and are not persisted. Download the APK and unsigned IPA from Releases, or build them yourself

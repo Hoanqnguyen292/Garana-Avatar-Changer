@@ -7,7 +7,7 @@ themselves do not need Python.
 
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 ANDROID_ICON = ROOT / "icon-android.png"
@@ -36,6 +36,13 @@ IOS_AVATAR = (
 # square artwork inside that viewport on a matching black background.
 ADAPTIVE_CANVAS = 432
 ADAPTIVE_ART = 264
+LEGACY_ICON_SIZES = {
+    "mdpi": 48,
+    "hdpi": 72,
+    "xhdpi": 96,
+    "xxhdpi": 144,
+    "xxxhdpi": 192,
+}
 
 
 def center_square(image: Image.Image, zoom: float = 1.0) -> Image.Image:
@@ -66,6 +73,22 @@ def main() -> None:
     canvas.paste(art, (offset, offset), art)
     ANDROID_FOREGROUND.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(ANDROID_FOREGROUND, optimize=True)
+
+    # Legacy launcher icons for Android 7.0/7.1 (API 24-25), which do not
+    # support adaptive icons. Keep the round variant masked to a circle.
+    legacy_base = flatten(
+        center_square(android).resize((512, 512), Image.Resampling.LANCZOS)
+    ).convert("RGBA")
+    for density, size in LEGACY_ICON_SIZES.items():
+        mipmap = ROOT / "android" / "app" / "src" / "main" / "res" / f"mipmap-{density}"
+        mipmap.mkdir(parents=True, exist_ok=True)
+        square = legacy_base.resize((size, size), Image.Resampling.LANCZOS)
+        square.save(mipmap / "ic_launcher.png", optimize=True)
+        round_icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        mask = Image.new("L", (size, size), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
+        round_icon.paste(square, (0, 0), mask)
+        round_icon.save(mipmap / "ic_launcher_round.png", optimize=True)
 
     # In-app hero avatar and README artwork (Android illustration).
     avatar = flatten(center_square(android).resize((512, 512), Image.Resampling.LANCZOS))

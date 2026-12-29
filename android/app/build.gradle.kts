@@ -16,10 +16,10 @@ android {
 
     defaultConfig {
         applicationId = "io.github.hoanqnguyen292.garanaavatar"
-        minSdk = 28
+        minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.2.0"
+        versionCode = 5
+        versionName = "1.2.1"
     }
 
     signingConfigs {
@@ -68,10 +68,6 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-        jniLibs {
-            // Only the three ABIs cross-compiled by scripts/build_android.py.
-            excludes += "lib/x86/**"
         }
     }
 

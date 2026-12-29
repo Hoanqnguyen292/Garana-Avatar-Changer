@@ -25,6 +25,8 @@ icon-apple.png
 docs/app-avatar.jpg
 android/app/src/main/res/drawable-nodpi/app_avatar.jpg
 android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png
+android/app/src/main/res/mipmap-*/ic_launcher.png
+android/app/src/main/res/mipmap-*/ic_launcher_round.png
 ios/GaranaAvatar/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
 ios/GaranaAvatar/Assets.xcassets/AppAvatar.imageset/AppAvatar.jpg
 
