@@ -1,16 +1,16 @@
 [package]
 name = "garena-avatar-core"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 rust-version = "1.88"
 license = "MIT"
-description = "Rust core for Garena Avatar Changer: login, signing bridge, image preparation and avatar upload."
+description = "Rust core for Garana Avatar Changer: login, signing bridge, image preparation and avatar upload."
 repository = "https://github.com/Yakayna/Garena-Avatar-Changer"
 publish = false
 
 [lib]
 name = "garena_avatar_core"
-crate-type = ["cdylib", "rlib"]
+crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
 base64 = "0.22"

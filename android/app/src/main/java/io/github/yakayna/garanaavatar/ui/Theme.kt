@@ -1,4 +1,4 @@
-package io.github.yakayna.garenaavatar.ui
+package io.github.yakayna.garanaavatar.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember

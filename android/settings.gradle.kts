@@ -20,6 +20,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "GarenaAvatarChanger"
+rootProject.name = "GaranaAvatarChanger"
 include(":app")
 

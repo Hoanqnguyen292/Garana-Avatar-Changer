@@ -1,12 +1,12 @@
-package io.github.yakayna.garenaavatar
+package io.github.yakayna.garanaavatar
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import io.github.yakayna.garenaavatar.ui.AvatarApp
-import io.github.yakayna.garenaavatar.ui.AvatarTheme
+import io.github.yakayna.garanaavatar.ui.AvatarApp
+import io.github.yakayna.garanaavatar.ui.AvatarTheme
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()

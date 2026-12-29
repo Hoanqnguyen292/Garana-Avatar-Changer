@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Garena Avatar</string>
+    <string name="app_name">Garana Avatar Changer</string>
     <string name="hero_eyebrow">AVATAR STUDIO</string>
-    <string name="hero_title">Garena Avatar</string>
+    <string name="hero_title">Garana Avatar Changer</string>
     <string name="hero_subtitle">Đổi ảnh đại diện Garena. Gọn nhẹ, không cần cài thêm gì.</string>
     <string name="hero_avatar_description">Ảnh đại diện của ứng dụng</string>
 
@@ -27,7 +27,7 @@
     <string name="action_submitting">Đang xử lý…</string>
     <string name="privacy_note">Không lưu mật khẩu · Kết nối trực tiếp đến Garena</string>
     <string name="source_link">Mã nguồn mở trên GitHub</string>
-    <string name="footer_version">Rust core 1.0.0 · Giao thức Garena 1.0</string>
+    <string name="footer_version">Rust core 1.1.0 · Giao thức Garena 1.0</string>
 
     <string name="captcha_title">Xác minh Garena</string>
     <string name="captcha_summary">Garena yêu cầu mã xác minh. Nhập mã trong ảnh để tiếp tục.</string>

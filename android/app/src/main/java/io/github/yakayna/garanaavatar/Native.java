@@ -1,4 +1,4 @@
-package io.github.yakayna.garenaavatar;
+package io.github.yakayna.garanaavatar;
 
 /**
  * The only Java-facing surface of the Rust core.

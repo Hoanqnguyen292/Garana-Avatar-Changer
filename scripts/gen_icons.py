@@ -1,42 +1,89 @@
-"""Generate the adaptive launcher foreground from docs/app-avatar.jpg.
+"""Generate Android and iOS icon assets from icon-android.png / icon-apple.png.
 
 Requires Pillow (only needed when changing the artwork or icon layout).
-The generated PNG is committed; the Android build itself does not need Python.
+The generated PNG/JPG files are committed; the Android and iOS builds
+themselves do not need Python.
 """
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw
-
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-ART = ROOT / "docs" / "app-avatar.jpg"
-FOREGROUND = (
+ANDROID_ICON = ROOT / "icon-android.png"
+APPLE_ICON = ROOT / "icon-apple.png"
+
+ANDROID_FOREGROUND = (
     ROOT / "android" / "app" / "src" / "main" / "res" / "drawable-xxxhdpi"
     / "ic_launcher_foreground.png"
 )
-ICON_BACKGROUND = (232, 137, 74, 255)  # #E8894A
-BACKDROP = (220, 122, 62, 255)  # slightly darker orange
+ANDROID_AVATAR = (
+    ROOT / "android" / "app" / "src" / "main" / "res" / "drawable-nodpi"
+    / "app_avatar.jpg"
+)
+DOCS_AVATAR = ROOT / "docs" / "app-avatar.jpg"
+IOS_APPICON = (
+    ROOT / "ios" / "GaranaAvatar" / "Assets.xcassets" / "AppIcon.appiconset"
+    / "AppIcon-1024.png"
+)
+IOS_AVATAR = (
+    ROOT / "ios" / "GaranaAvatar" / "Assets.xcassets" / "AppAvatar.imageset"
+    / "AppAvatar.jpg"
+)
+
+# Canvas: 108dp adaptive icon foreground at xxxhdpi (4 px/dp = 432 px).
+# The launcher masks the central 72dp (288 px); keep the complete rounded
+# square artwork inside that viewport on a matching black background.
+ADAPTIVE_CANVAS = 432
+ADAPTIVE_ART = 264
+
+
+def center_square(image: Image.Image, zoom: float = 1.0) -> Image.Image:
+    width, height = image.size
+    side = min(width, height)
+    side = max(1, int(round(side / zoom)))
+    left = (width - side) // 2
+    top = (height - side) // 2
+    return image.crop((left, top, left + side, top + side))
+
+
+def flatten(image: Image.Image, color: tuple[int, int, int] = (0, 0, 0)) -> Image.Image:
+    if image.mode == "RGB":
+        return image
+    rgba = image.convert("RGBA")
+    background = Image.new("RGBA", rgba.size, color + (255,))
+    return Image.alpha_composite(background, rgba).convert("RGB")
 
 
 def main() -> None:
-    source = Image.open(ART).convert("RGB")
-    # Canvas: 108dp adaptive icon foreground at xxxhdpi (4 px/dp).
-    canvas = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(canvas)
-    draw.ellipse((48, 58, 384, 394), fill=BACKDROP)
+    android = Image.open(ANDROID_ICON).convert("RGBA")
+    apple = Image.open(APPLE_ICON).convert("RGBA")
 
-    # A slightly off-centre crop keeps the face and eyes inside the circle.
-    crop = source.crop((24, 50, 627, 653)).resize((264, 264), Image.Resampling.LANCZOS)
-    mask = Image.new("L", (264, 264), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, 263, 263), fill=255)
-    canvas.paste(crop, (84, 84), mask)
-    draw.ellipse((81, 81, 350, 350), outline="white", width=6)
+    # Android adaptive launcher foreground (transparent canvas, artwork centred).
+    canvas = Image.new("RGBA", (ADAPTIVE_CANVAS, ADAPTIVE_CANVAS), (0, 0, 0, 0))
+    art = android.resize((ADAPTIVE_ART, ADAPTIVE_ART), Image.Resampling.LANCZOS)
+    offset = (ADAPTIVE_CANVAS - ADAPTIVE_ART) // 2
+    canvas.paste(art, (offset, offset), art)
+    ANDROID_FOREGROUND.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(ANDROID_FOREGROUND, optimize=True)
 
-    FOREGROUND.parent.mkdir(parents=True, exist_ok=True)
-    canvas.save(FOREGROUND, optimize=True)
+    # In-app hero avatar and README artwork (Android illustration).
+    avatar = flatten(center_square(android).resize((512, 512), Image.Resampling.LANCZOS))
+    ANDROID_AVATAR.parent.mkdir(parents=True, exist_ok=True)
+    avatar.save(ANDROID_AVATAR, "JPEG", quality=92, optimize=True)
+    DOCS_AVATAR.parent.mkdir(parents=True, exist_ok=True)
+    avatar.save(DOCS_AVATAR, "JPEG", quality=92, optimize=True)
+
+    # iOS app icon: 1024 x 1024, opaque RGB, no rounded corners baked in.
+    app_icon = flatten(center_square(apple).resize((1024, 1024), Image.Resampling.LANCZOS))
+    IOS_APPICON.parent.mkdir(parents=True, exist_ok=True)
+    app_icon.save(IOS_APPICON, "PNG", optimize=True)
+
+    # In-app hero avatar for the iOS app (Apple illustration).
+    ios_avatar = flatten(center_square(apple).resize((512, 512), Image.Resampling.LANCZOS))
+    IOS_AVATAR.parent.mkdir(parents=True, exist_ok=True)
+    ios_avatar.save(IOS_AVATAR, "JPEG", quality=92, optimize=True)
 
 
 if __name__ == "__main__":
     main()
-

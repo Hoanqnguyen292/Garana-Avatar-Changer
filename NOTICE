@@ -1,5 +1,7 @@
-Garena Avatar Changer
+Garana Avatar Changer (formerly Garena Avatar Changer)
 Copyright (c) 2026 Yakayna and Garena Avatar Changer contributors
+Modifications for Garana Avatar Changer (rename, new artwork, iOS port, CI)
+Copyright (c) 2026 Garana Avatar Changer contributors
 
 The MIT license in LICENSE covers the original source code in this repository
 except for the components listed below.
@@ -18,13 +20,19 @@ vendor/sign_cos.wasm
 
 APP ARTWORK
 -----------
+icon-android.png
+icon-apple.png
 docs/app-avatar.jpg
 android/app/src/main/res/drawable-nodpi/app_avatar.jpg
 android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png
+ios/GaranaAvatar/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+ios/GaranaAvatar/Assets.xcassets/AppAvatar.imageset/AppAvatar.jpg
 
-  Artwork supplied by the project owner for this app, and launcher imagery
-  derived from it. It is not covered by the MIT license unless the owner
-  holds the necessary rights.
+  Root artwork icon-android.png and icon-apple.png was supplied by the
+  project owner for this app. The avatar images, Android adaptive launcher
+  foreground and iOS app icon are derived from those files by
+  scripts/gen_icons.py. The artwork is not covered by the MIT license unless
+  the owner holds the necessary rights.
 
 THIRD-PARTY LIBRARIES
 ---------------------

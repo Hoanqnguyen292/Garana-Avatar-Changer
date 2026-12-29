@@ -1,4 +1,4 @@
-//! Garena Avatar Changer core.
+//! Garana Avatar Changer core.
 //!
 //! The Android app is a thin UI around this crate. The same API can be used
 //! from a desktop CLI or tests:
@@ -20,6 +20,9 @@ mod net;
 
 #[cfg(target_os = "android")]
 mod jni_bridge;
+
+#[cfg(any(target_os = "ios", test))]
+pub mod ffi;
 
 pub use api::{cancel, change_avatar, continue_captcha, ChangeResponse};
 pub use error::{AvatarError, CoreResult};

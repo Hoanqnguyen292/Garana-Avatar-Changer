@@ -40,7 +40,7 @@ fn return_string<'local>(
 }
 
 #[no_mangle]
-pub extern "system" fn Java_io_github_yakayna_garenaavatar_Native_prepareImage<'local>(
+pub extern "system" fn Java_io_github_yakayna_garanaavatar_Native_prepareImage<'local>(
     mut env: JNIEnv<'local>,
     _class: JClass<'local>,
     input: JByteArray<'local>,
@@ -73,7 +73,7 @@ pub extern "system" fn Java_io_github_yakayna_garenaavatar_Native_prepareImage<'
 }
 
 #[no_mangle]
-pub extern "system" fn Java_io_github_yakayna_garenaavatar_Native_changeAvatar<'local>(
+pub extern "system" fn Java_io_github_yakayna_garanaavatar_Native_changeAvatar<'local>(
     mut env: JNIEnv<'local>,
     _class: JClass<'local>,
     account: JString<'local>,
@@ -100,7 +100,7 @@ pub extern "system" fn Java_io_github_yakayna_garenaavatar_Native_changeAvatar<'
 }
 
 #[no_mangle]
-pub extern "system" fn Java_io_github_yakayna_garenaavatar_Native_continueCaptcha<'local>(
+pub extern "system" fn Java_io_github_yakayna_garanaavatar_Native_continueCaptcha<'local>(
     mut env: JNIEnv<'local>,
     _class: JClass<'local>,
     handle: jlong,
@@ -123,7 +123,7 @@ pub extern "system" fn Java_io_github_yakayna_garenaavatar_Native_continueCaptch
 }
 
 #[no_mangle]
-pub extern "system" fn Java_io_github_yakayna_garenaavatar_Native_cancel<'local>(
+pub extern "system" fn Java_io_github_yakayna_garanaavatar_Native_cancel<'local>(
     _env: JNIEnv<'local>,
     _class: JClass<'local>,
     handle: jlong,
@@ -136,7 +136,7 @@ pub extern "system" fn Java_io_github_yakayna_garenaavatar_Native_cancel<'local>
 }
 
 #[no_mangle]
-pub extern "system" fn Java_io_github_yakayna_garenaavatar_Native_version<'local>(
+pub extern "system" fn Java_io_github_yakayna_garanaavatar_Native_version<'local>(
     mut env: JNIEnv<'local>,
     _class: JClass<'local>,
 ) -> jstring {

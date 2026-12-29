@@ -6,7 +6,7 @@ plugins {
 val releaseStorePath: String? = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
 
 android {
-    namespace = "io.github.yakayna.garenaavatar"
+    namespace = "io.github.yakayna.garanaavatar"
     compileSdk {
         version = release(37) {
             minorApiLevel = 0
@@ -15,11 +15,11 @@ android {
     buildToolsVersion = "36.1.0"
 
     defaultConfig {
-        applicationId = "io.github.yakayna.garenaavatar"
+        applicationId = "io.github.yakayna.garanaavatar"
         minSdk = 28
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     signingConfigs {
