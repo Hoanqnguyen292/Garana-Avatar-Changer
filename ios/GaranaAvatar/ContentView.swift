@@ -8,47 +8,51 @@ private enum Field: Hashable {
     case password
 }
 
+// Palette sampled from icon-android.png / icon-apple.png: deep black-teal,
+// neon mint/cyan, lime highlight and soft warm pink.
 private struct AppTheme {
     let scheme: ColorScheme
 
     var surface: Color {
         scheme == .dark
-            ? Color(red: 13 / 255, green: 12 / 255, blue: 11 / 255)
-            : Color(red: 247 / 255, green: 245 / 255, blue: 242 / 255)
+            ? Color(red: 5 / 255, green: 10 / 255, blue: 11 / 255)
+            : Color(red: 241 / 255, green: 250 / 255, blue: 248 / 255)
     }
 
     var card: Color {
         scheme == .dark
-            ? Color(red: 28 / 255, green: 27 / 255, blue: 26 / 255)
+            ? Color(red: 13 / 255, green: 24 / 255, blue: 26 / 255)
             : Color.white
     }
 
     var accent: Color {
         scheme == .dark
-            ? Color(red: 255 / 255, green: 157 / 255, blue: 98 / 255)
-            : Color(red: 196 / 255, green: 88 / 255, blue: 34 / 255)
+            ? Color(red: 59 / 255, green: 232 / 255, blue: 194 / 255)
+            : Color(red: 0 / 255, green: 121 / 255, blue: 107 / 255)
     }
 
     var onAccent: Color {
-        Color.white
+        scheme == .dark
+            ? Color(red: 0 / 255, green: 32 / 255, blue: 27 / 255)
+            : Color.white
     }
 
     var primary: Color {
         scheme == .dark
-            ? Color.white
-            : Color(red: 26 / 255, green: 23 / 255, blue: 21 / 255)
+            ? Color(red: 234 / 255, green: 247 / 255, blue: 244 / 255)
+            : Color(red: 10 / 255, green: 31 / 255, blue: 30 / 255)
     }
 
     var secondary: Color {
         scheme == .dark
-            ? Color(red: 166 / 255, green: 162 / 255, blue: 158 / 255)
-            : Color(red: 108 / 255, green: 100 / 255, blue: 94 / 255)
+            ? Color(red: 159 / 255, green: 184 / 255, blue: 180 / 255)
+            : Color(red: 78 / 255, green: 107 / 255, blue: 104 / 255)
     }
 
     var field: Color {
         scheme == .dark
-            ? Color(red: 44 / 255, green: 42 / 255, blue: 40 / 255)
-            : Color(red: 242 / 255, green: 239 / 255, blue: 235 / 255)
+            ? Color(red: 18 / 255, green: 33 / 255, blue: 36 / 255)
+            : Color(red: 228 / 255, green: 243 / 255, blue: 240 / 255)
     }
 
     var outline: Color {
@@ -57,13 +61,13 @@ private struct AppTheme {
 
     var errorBackground: Color {
         scheme == .dark
-            ? Color(red: 70 / 255, green: 28 / 255, blue: 28 / 255)
-            : Color(red: 253 / 255, green: 235 / 255, blue: 232 / 255)
+            ? Color(red: 59 / 255, green: 18 / 255, blue: 16 / 255)
+            : Color(red: 255 / 255, green: 233 / 255, blue: 230 / 255)
     }
 
     var errorText: Color {
         scheme == .dark
-            ? Color(red: 255 / 255, green: 180 / 255, blue: 170 / 255)
+            ? Color(red: 255 / 255, green: 180 / 255, blue: 171 / 255)
             : Color(red: 160 / 255, green: 44 / 255, blue: 30 / 255)
     }
 }
@@ -71,11 +75,21 @@ private struct AppTheme {
 struct ContentView: View {
     @StateObject private var vm = AvatarViewModel()
     @Environment(\.colorScheme) private var colorScheme
+    @AppStorage("themeMode") private var themeMode = "system"
     @State private var showPicker = false
+    @State private var showSettings = false
     @State private var passwordVisible = false
     @FocusState private var focusedField: Field?
 
     private let coreVersion = GaranaCore.shared.version
+
+    private var preferredScheme: ColorScheme? {
+        switch themeMode {
+        case "light": return .light
+        case "dark": return .dark
+        default: return nil
+        }
+    }
 
     var body: some View {
         let theme = AppTheme(scheme: colorScheme)
@@ -83,7 +97,7 @@ struct ContentView: View {
             theme.surface.ignoresSafeArea()
             ScrollView {
                 VStack(spacing: 0) {
-                    hero(theme)
+                    hero(theme, onOpenSettings: { showSettings = true })
                     sectionTitle("Ảnh đại diện", theme: theme)
                     avatarCard(theme)
                     sectionTitle("Tài khoản Garena", theme: theme)
@@ -113,20 +127,36 @@ struct ContentView: View {
                 vm.onImagePicked(data)
             }
         }
+        .fullScreenCover(isPresented: $showSettings) {
+            SettingsView(themeMode: $themeMode)
+        }
+        .preferredColorScheme(preferredScheme)
     }
 
-    private func hero(_ theme: AppTheme) -> some View {
+    private func hero(_ theme: AppTheme, onOpenSettings: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .center, spacing: 16) {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text("AVATAR STUDIO")
-                        .font(.system(size: 12, weight: .bold))
-                        .tracking(1.6)
+            HStack(alignment: .center, spacing: 12) {
+                Text("AVATAR STUDIO")
+                    .font(.system(size: 12, weight: .bold))
+                    .tracking(1.6)
+                    .foregroundColor(theme.accent)
+                Spacer(minLength: 0)
+                Button(action: onOpenSettings) {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(theme.accent)
-                    Text("Garana Avatar Changer")
-                        .font(.system(size: 28, weight: .bold))
-                        .foregroundColor(theme.primary)
+                        .frame(width: 38, height: 38)
+                        .background(theme.field)
+                        .clipShape(Circle())
+                        .overlay(Circle().stroke(theme.outline, lineWidth: 1))
                 }
+                .accessibilityLabel("Cài đặt")
+            }
+            HStack(alignment: .center, spacing: 16) {
+                Text("Garana Avatar Changer")
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundColor(theme.primary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Image("AppAvatar")
                     .resizable()
@@ -144,7 +174,7 @@ struct ContentView: View {
                 .foregroundColor(theme.secondary)
         }
         .padding(.horizontal, 24)
-        .padding(.top, 14)
+        .padding(.top, 10)
         .padding(.bottom, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -187,11 +217,11 @@ struct ContentView: View {
                                 if vm.imageBusy {
                                     ProgressView()
                                         .scaleEffect(0.55)
-                                        .tint(Color.white)
+                                        .tint(theme.onAccent)
                                 } else {
                                     Image(systemName: "square.and.pencil")
                                         .font(.system(size: 12, weight: .semibold))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(theme.onAccent)
                                 }
                             }
                             .padding(6)
@@ -571,6 +601,214 @@ private struct SuccessOverlay: View {
             .padding(.horizontal, 24)
             .frame(maxWidth: 420)
         }
+    }
+}
+
+private struct ThemeOption: Identifiable {
+    let id: String
+    let title: String
+    let hint: String
+    let icon: String
+}
+
+private struct SettingsView: View {
+    @Binding var themeMode: String
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    private let options: [ThemeOption] = [
+        ThemeOption(id: "system", title: "Theo hệ thống", hint: "Tự đổi sáng/tối theo cài đặt máy", icon: "circle.lefthalf.fill"),
+        ThemeOption(id: "light", title: "Sáng", hint: "Nền sáng xanh ngọc, chữ tối", icon: "sun.max.fill"),
+        ThemeOption(id: "dark", title: "Tối", hint: "Nền tối xanh đen, hợp với biểu tượng app", icon: "moon.fill"),
+    ]
+
+    private var preferredScheme: ColorScheme? {
+        switch themeMode {
+        case "light": return .light
+        case "dark": return .dark
+        default: return nil
+        }
+    }
+
+    private var appVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+    }
+
+    var body: some View {
+        let theme = AppTheme(scheme: colorScheme)
+        ZStack {
+            theme.surface.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    header(theme)
+                    sectionTitle("Giao diện", theme: theme)
+                    themeCard(theme)
+                    sectionTitle("Thông tin", theme: theme)
+                    infoCard(theme)
+                    Text("Rust core \(GaranaCore.shared.version) · Giao thức Garena 1.0")
+                        .font(.system(size: 11))
+                        .foregroundColor(theme.secondary.opacity(0.8))
+                        .frame(maxWidth: .infinity)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 18)
+                }
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 24)
+            }
+        }
+        .preferredColorScheme(preferredScheme)
+    }
+
+    private func header(_ theme: AppTheme) -> some View {
+        HStack(spacing: 8) {
+            Button(action: { dismiss() }) {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(theme.primary)
+                    .frame(width: 40, height: 40)
+                    .background(theme.field)
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(theme.outline, lineWidth: 1))
+            }
+            .accessibilityLabel("Quay lại")
+            Text("Cài đặt")
+                .font(.system(size: 28, weight: .bold))
+                .foregroundColor(theme.primary)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .padding(.bottom, 4)
+    }
+
+    private func sectionTitle(_ title: String, theme: AppTheme) -> some View {
+        Text(title)
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundColor(theme.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+            .padding(.top, 18)
+            .padding(.bottom, 6)
+    }
+
+    private func themeCard(_ theme: AppTheme) -> some View {
+        VStack(spacing: 0) {
+            ForEach(options.indices, id: \.self) { index in
+                let option = options[index]
+                Button(action: { themeMode = option.id }) {
+                    HStack(spacing: 12) {
+                        Image(systemName: option.icon)
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundColor(themeMode == option.id ? theme.accent : theme.secondary)
+                            .frame(width: 26)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(option.title)
+                                .font(.system(size: 16, weight: .medium))
+                                .foregroundColor(theme.primary)
+                            Text(option.hint)
+                                .font(.system(size: 12))
+                                .foregroundColor(theme.secondary)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: themeMode == option.id ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 21))
+                            .foregroundColor(themeMode == option.id ? theme.accent : theme.secondary.opacity(0.5))
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PlainButtonStyle())
+                if index < options.count - 1 {
+                    Rectangle()
+                        .fill(theme.outline)
+                        .frame(height: 1)
+                        .padding(.horizontal, 16)
+                }
+            }
+        }
+        .padding(.vertical, 6)
+        .background(theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.horizontal, 12)
+    }
+
+    private func infoCard(_ theme: AppTheme) -> some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("Phiên bản")
+                    .font(.system(size: 16))
+                    .foregroundColor(theme.primary)
+                Spacer(minLength: 12)
+                Text(appVersion)
+                    .font(.system(size: 14))
+                    .foregroundColor(theme.secondary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+
+            Rectangle()
+                .fill(theme.outline)
+                .frame(height: 1)
+                .padding(.horizontal, 16)
+
+            Link(destination: sourceURL) {
+                HStack(spacing: 12) {
+                    Image(systemName: "link")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(theme.accent)
+                        .frame(width: 26)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Mã nguồn mở trên GitHub")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(theme.primary)
+                        Text("github.com/Hoanqnguyen292/Garana-Avatar-Changer")
+                            .font(.system(size: 11))
+                            .foregroundColor(theme.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(theme.secondary)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+            }
+
+            Rectangle()
+                .fill(theme.outline)
+                .frame(height: 1)
+                .padding(.horizontal, 16)
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    Image(systemName: "lock")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(theme.secondary)
+                    Text("Quyền riêng tư")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(theme.primary)
+                }
+                Text("Không lưu tài khoản hay mật khẩu. Chỉ lựa chọn giao diện được lưu trên thiết bị.")
+                    .font(.system(size: 13))
+                    .foregroundColor(theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+        }
+        .padding(.vertical, 6)
+        .background(theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.horizontal, 12)
     }
 }
 

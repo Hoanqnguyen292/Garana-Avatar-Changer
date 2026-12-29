@@ -27,7 +27,22 @@
     <string name="action_submitting">Đang xử lý…</string>
     <string name="privacy_note">Không lưu mật khẩu · Kết nối trực tiếp đến Garena</string>
     <string name="source_link">Mã nguồn mở trên GitHub</string>
-    <string name="footer_version">Rust core 1.1.1 · Giao thức Garena 1.0</string>
+    <string name="footer_version">Rust core 1.2.0 · Giao thức Garena 1.0</string>
+    <string name="action_settings">Cài đặt</string>
+    <string name="action_back">Quay lại</string>
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_section_theme">Giao diện</string>
+    <string name="settings_theme_system">Theo hệ thống</string>
+    <string name="settings_theme_system_hint">Tự đổi sáng/tối theo cài đặt máy</string>
+    <string name="settings_theme_light">Sáng</string>
+    <string name="settings_theme_light_hint">Nền sáng xanh ngọc, chữ tối</string>
+    <string name="settings_theme_dark">Tối</string>
+    <string name="settings_theme_dark_hint">Nền tối xanh đen, hợp với biểu tượng app</string>
+    <string name="settings_section_about">Thông tin</string>
+    <string name="settings_version">Phiên bản</string>
+    <string name="settings_repo_hint">github.com/Hoanqnguyen292/Garana-Avatar-Changer</string>
+    <string name="settings_privacy_title">Quyền riêng tư</string>
+    <string name="settings_privacy_summary">Không lưu tài khoản hay mật khẩu. Chỉ lựa chọn giao diện được lưu trên thiết bị.</string>
 
     <string name="captcha_title">Xác minh Garena</string>
     <string name="captcha_summary">Garena yêu cầu mã xác minh. Nhập mã trong ảnh để tiếp tục.</string>

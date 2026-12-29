@@ -1,6 +1,7 @@
 package io.github.hoanqnguyen292.garanaavatar.ui
 
 import android.content.ActivityNotFoundException
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -68,6 +69,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.hoanqnguyen292.garanaavatar.BuildConfig
 import io.github.hoanqnguyen292.garanaavatar.CaptchaPrompt
 import io.github.hoanqnguyen292.garanaavatar.MainViewModel
 import io.github.hoanqnguyen292.garanaavatar.R
@@ -77,12 +79,15 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import top.yukonga.miuix.kmp.basic.RadioButton
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
+import top.yukonga.miuix.kmp.icon.extended.ChevronForward
 import top.yukonga.miuix.kmp.icon.extended.Contacts
 import top.yukonga.miuix.kmp.icon.extended.Edit
 import top.yukonga.miuix.kmp.icon.extended.Hide
@@ -90,20 +95,27 @@ import top.yukonga.miuix.kmp.icon.extended.Info
 import top.yukonga.miuix.kmp.icon.extended.Link
 import top.yukonga.miuix.kmp.icon.extended.Lock
 import top.yukonga.miuix.kmp.icon.extended.Photos
+import top.yukonga.miuix.kmp.icon.extended.Settings
 import top.yukonga.miuix.kmp.icon.extended.Show
+import top.yukonga.miuix.kmp.icon.extended.Theme
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private const val SOURCE_URL = "https://github.com/Hoanqnguyen292/Garana-Avatar-Changer"
 
 @Composable
-fun AvatarApp(vm: MainViewModel) {
+fun AvatarApp(
+    vm: MainViewModel,
+    themeMode: AppThemeMode = AppThemeMode.System,
+    onThemeModeChange: (AppThemeMode) -> Unit = {},
+) {
     val colors = MiuixTheme.colorScheme
     val uriHandler = LocalUriHandler.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val passwordFocus = remember { FocusRequester() }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) vm.onImagePicked(uri)
@@ -119,6 +131,10 @@ fun AvatarApp(vm: MainViewModel) {
     }
     val controlsEnabled = !vm.busy && !vm.imageBusy
 
+    BackHandler(enabled = showSettings) {
+        showSettings = false
+    }
+
     Scaffold(
         containerColor = colors.surface,
     ) { innerPadding ->
@@ -127,6 +143,19 @@ fun AvatarApp(vm: MainViewModel) {
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
+            if (showSettings) {
+                SettingsScreen(
+                    themeMode = themeMode,
+                    onThemeModeChange = onThemeModeChange,
+                    onBack = { showSettings = false },
+                    onOpenSource = { uriHandler.openUri(SOURCE_URL) },
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxHeight()
+                        .widthIn(max = 560.dp)
+                        .fillMaxWidth(),
+                )
+            } else {
             LazyColumn(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -137,7 +166,7 @@ fun AvatarApp(vm: MainViewModel) {
                 contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
             ) {
                 item(key = "hero") {
-                    HeroHeader()
+                    HeroHeader(onOpenSettings = { showSettings = true })
                 }
                 item(key = "avatar_section") {
                     SmallTitle(text = stringResource(R.string.section_avatar))
@@ -283,6 +312,7 @@ fun AvatarApp(vm: MainViewModel) {
                     Footer(onOpenSource = { uriHandler.openUri(SOURCE_URL) })
                 }
             }
+            }
         }
 
         OverlayDialog(
@@ -308,30 +338,40 @@ fun AvatarApp(vm: MainViewModel) {
 }
 
 @Composable
-private fun HeroHeader() {
+private fun HeroHeader(onOpenSettings: () -> Unit) {
     val colors = MiuixTheme.colorScheme
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp)
-            .padding(top = 14.dp, bottom = 4.dp),
+            .padding(top = 8.dp, bottom = 4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.hero_eyebrow),
-                    color = colors.primary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.6.sp,
-                )
-                Spacer(Modifier.height(5.dp))
-                Text(
-                    text = stringResource(R.string.hero_title),
-                    style = MiuixTheme.textStyles.headline1.copy(fontWeight = FontWeight.Bold),
-                    color = colors.onBackground,
+            Text(
+                text = stringResource(R.string.hero_eyebrow),
+                color = colors.primary,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.6.sp,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = onOpenSettings) {
+                Icon(
+                    imageVector = MiuixIcons.Settings,
+                    contentDescription = stringResource(R.string.action_settings),
+                    tint = colors.primary,
+                    modifier = Modifier.size(24.dp),
                 )
             }
+        }
+        Spacer(Modifier.height(2.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.hero_title),
+                style = MiuixTheme.textStyles.headline1.copy(fontWeight = FontWeight.Bold),
+                color = colors.onBackground,
+                modifier = Modifier.weight(1f),
+            )
             Spacer(Modifier.width(16.dp))
             val avatarShape = RoundedCornerShape(24.dp)
             Image(
@@ -591,6 +631,245 @@ private fun Footer(onOpenSource: () -> Unit) {
             textAlign = TextAlign.Center,
         )
     }
+}
+
+@Composable
+private fun SettingsScreen(
+    themeMode: AppThemeMode,
+    onThemeModeChange: (AppThemeMode) -> Unit,
+    onBack: () -> Unit,
+    onOpenSource: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MiuixTheme.colorScheme
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
+    ) {
+        item(key = "settings_header") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = MiuixIcons.ChevronBackward,
+                        contentDescription = stringResource(R.string.action_back),
+                        tint = colors.onBackground,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = stringResource(R.string.settings_title),
+                    style = MiuixTheme.textStyles.headline1.copy(fontWeight = FontWeight.Bold),
+                    color = colors.onBackground,
+                )
+            }
+        }
+        item(key = "settings_theme") {
+            SmallTitle(text = stringResource(R.string.settings_section_theme))
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                cornerRadius = 24.dp,
+                insideMargin = PaddingValues(vertical = 6.dp),
+            ) {
+                AppThemeMode.entries.forEachIndexed { index, mode ->
+                    ThemeOptionRow(
+                        mode = mode,
+                        selected = themeMode == mode,
+                        onClick = { onThemeModeChange(mode) },
+                    )
+                    if (index < AppThemeMode.entries.lastIndex) {
+                        SettingsDivider()
+                    }
+                }
+            }
+        }
+        item(key = "settings_about") {
+            SmallTitle(text = stringResource(R.string.settings_section_about))
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                cornerRadius = 24.dp,
+                insideMargin = PaddingValues(vertical = 6.dp),
+            ) {
+                SettingsValueRow(
+                    label = stringResource(R.string.settings_version),
+                    value = BuildConfig.VERSION_NAME,
+                )
+                SettingsDivider()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Button, onClick = onOpenSource)
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = MiuixIcons.Link,
+                        contentDescription = null,
+                        tint = colors.primary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.source_link),
+                            style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Medium),
+                            color = colors.onSurfaceContainer,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = stringResource(R.string.settings_repo_hint),
+                            style = MiuixTheme.textStyles.footnote1,
+                            color = colors.onSurfaceContainerVariant,
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        imageVector = MiuixIcons.ChevronForward,
+                        contentDescription = null,
+                        tint = colors.onSurfaceContainerVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                SettingsDivider()
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = MiuixIcons.Lock,
+                            contentDescription = null,
+                            tint = colors.onSurfaceContainerVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.settings_privacy_title),
+                            style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Medium),
+                            color = colors.onSurfaceContainer,
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.settings_privacy_summary),
+                        style = MiuixTheme.textStyles.body2,
+                        color = colors.onSurfaceContainerVariant,
+                    )
+                }
+            }
+        }
+        item(key = "settings_footer") {
+            Text(
+                text = stringResource(R.string.footer_version),
+                style = MiuixTheme.textStyles.footnote2,
+                color = colors.onBackgroundVariant.copy(alpha = 0.8f),
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .padding(top = 18.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ThemeOptionRow(
+    mode: AppThemeMode,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MiuixTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = MiuixIcons.Theme,
+            contentDescription = null,
+            tint = if (selected) colors.primary else colors.onSurfaceContainerVariant,
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(themeLabelRes(mode)),
+                style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Medium),
+                color = colors.onSurfaceContainer,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = stringResource(themeHintRes(mode)),
+                style = MiuixTheme.textStyles.footnote1,
+                color = colors.onSurfaceContainerVariant,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        RadioButton(selected = selected, onClick = onClick)
+    }
+}
+
+@Composable
+private fun SettingsValueRow(label: String, value: String) {
+    val colors = MiuixTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MiuixTheme.textStyles.body1,
+            color = colors.onSurfaceContainer,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = value,
+            style = MiuixTheme.textStyles.body2,
+            color = colors.onSurfaceContainerVariant,
+        )
+    }
+}
+
+@Composable
+private fun SettingsDivider() {
+    val colors = MiuixTheme.colorScheme
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .height(1.dp)
+            .background(colors.dividerLine),
+    )
+}
+
+@StringRes
+private fun themeLabelRes(mode: AppThemeMode): Int = when (mode) {
+    AppThemeMode.System -> R.string.settings_theme_system
+    AppThemeMode.Light -> R.string.settings_theme_light
+    AppThemeMode.Dark -> R.string.settings_theme_dark
+}
+
+@StringRes
+private fun themeHintRes(mode: AppThemeMode): Int = when (mode) {
+    AppThemeMode.System -> R.string.settings_theme_system_hint
+    AppThemeMode.Light -> R.string.settings_theme_light_hint
+    AppThemeMode.Dark -> R.string.settings_theme_dark_hint
 }
 
 @Composable

@@ -18,8 +18,8 @@ android {
         applicationId = "io.github.hoanqnguyen292.garanaavatar"
         minSdk = 28
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.1.1"
+        versionCode = 4
+        versionName = "1.2.0"
     }
 
     signingConfigs {
@@ -57,6 +57,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {
