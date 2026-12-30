@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Hoanqnguyen292. All rights reserved.
+# Proprietary source-available license — see LICENSE in the repository root.
 # Build an unsigned IPA for arm64 iPhone from macOS (or a GitHub macOS runner).
 # Usage: ios/build_ios.sh [tag]    (default tag: v1.3.0)
 set -euo pipefail

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Hoanqnguyen292. All rights reserved.
+// Proprietary source-available license — see LICENSE in the repository root.
+
 package io.github.hoanqnguyen292.garanaavatar
 
 /** In-app privacy policy, license notice and changelog. */
@@ -31,33 +34,24 @@ object LegalTexts {
     """.trimIndent()
 
     val LICENSE: String = """
-        Giấy phép MIT
+        Giấy phép mã nguồn (Source-available)
 
-        Copyright (c) 2026 Yakayna and Garena Avatar Changer contributors
+        Bản quyền mã nguồn mới và hình ảnh
+        Copyright (c) 2026 Hoanqnguyen292. Bảo lưu mọi quyền.
 
-        Permission is hereby granted, free of charge, to any person obtaining a copy
-        of this software and associated documentation files (the "Software"), to deal
-        in the Software without restriction, including without limitation the rights
-        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-        copies of the Software, and to permit persons to whom the Software is
-        furnished to do so, subject to the following conditions:
+        Phần mã nguồn mới do Hoanqnguyen292 tạo cho Garana Avatar Changer (từ sau bản gốc v1.0.0), gồm iOS, src/ffi.rs, include/garana.h, AppPreferences.kt, LegalTexts.kt, UpdateChecker.kt, các thay đổi trong Android/Rust/script/CI/tài liệu, ảnh chụp màn hình, biểu tượng và artwork, chỉ được phép:
+        • Tải về và sử dụng cho mục đích cá nhân, phi thương mại.
+        • Không được sao chép, sửa đổi, tạo sản phẩm phái sinh, đăng lại, phát tán, bán, cho thuê hoặc cấp phép lại khi chưa có sự đồng ý bằng văn bản.
+        • Không được dùng ảnh chụp màn hình, biểu tượng hoặc artwork trong repo, ứng dụng hay trang web khác khi chưa được phép.
+        • Không được xoá hoặc che thông báo bản quyền/giấy phép.
+        • Vi phạm sẽ chấm dứt quyền sử dụng; bạn phải ngừng sử dụng và xoá mọi bản sao.
 
-        The above copyright notice and this permission notice shall be included in all
-        copies or substantial portions of the Software.
-
-        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-        SOFTWARE.
-
-        Ngoại lệ và ghi công
-        • vendor/sign_cos.wasm là binary có sẵn, không kèm mã nguồn/giấy phép và không thuộc MIT.
-        • Artwork (icon-android.png, icon-apple.png và ảnh phái sinh) không thuộc MIT trừ khi chủ dự án có quyền.
+        Mã nguồn gốc và bên thứ ba
+        • Mã nguồn gốc v1.0.0 của Yakayna vẫn theo giấy phép MIT (xem LICENSE-MIT trong repo).
+        • vendor/sign_cos.wasm là binary có sẵn, không kèm mã nguồn/giấy phép và không thuộc các giấy phép trên.
         • Giao diện Android dùng Miuix theo Apache License 2.0; các thư viện Rust theo giấy phép tương ứng trong Cargo.lock.
         • Garena là thương hiệu của Garena Online. Đây là dự án không chính thức, không liên kết hay được Garena bảo trợ.
+        • Văn bản đầy đủ: tệp LICENSE và LICENSE-MIT trong repo GitHub.
     """.trimIndent()
 
     val CHANGELOG: String = """

@@ -1,10 +1,37 @@
 Garana Avatar Changer (formerly Garena Avatar Changer)
 Copyright (c) 2026 Yakayna and Garena Avatar Changer contributors
-Modifications for Garana Avatar Changer (rename, new artwork, iOS port, CI)
-Copyright (c) 2026 Garana Avatar Changer contributors
+Modifications and new code for Garana Avatar Changer
+Copyright (c) 2026 Hoanqnguyen292. All rights reserved.
 
-The MIT license in LICENSE covers the original source code in this repository
-except for the components listed below.
+LICENSE MAP
+-----------
+Original Code — the source code authored by Yakayna in the upstream Garena
+Avatar Changer v1.0.0 history through commit f22f41f (inclusive) — remains
+licensed under the MIT License. The full MIT text and original copyright notice
+are preserved in LICENSE-MIT.
+
+New Code — original source code, modifications and additions created by
+Hoanqnguyen292 for Garana Avatar Changer after v1.0.0 — is licensed under the
+proprietary source-available terms in LICENSE. This includes, without
+limitation:
+
+  - ios/ (entire iOS application, Xcode project, Swift sources, assets and
+    build script);
+  - src/ffi.rs and include/garana.h;
+  - Android AppPreferences.kt, LegalTexts.kt and UpdateChecker.kt;
+  - new code and modifications under android/, the Rust core progress/FFI
+    changes, scripts/, .github/workflows/release.yml and documentation;
+  - App artwork and screenshots (see below).
+
+For files containing both Original Code and New Code, only the new or modified
+expression authored by Hoanqnguyen292 is covered by LICENSE; pre-existing
+portions remain under LICENSE-MIT.
+
+Unless you have prior written permission from Hoanqnguyen292, you may only
+download and use the New Code and Media for personal, non-commercial purposes.
+Copying, modifying, creating derivative works from, republishing, distributing,
+selling, renting, sublicensing or reusing the Media in another project is
+prohibited. See LICENSE for the full terms.
 
 SUPPLIED BINARY COMPONENT
 -------------------------
@@ -14,15 +41,17 @@ vendor/sign_cos.wasm
   brief archive garena-avt-change.zip (vendor/sign-cos@1.6.2.js, module
   version 1.0). The archive did not contain source code or a license for this
   module. It implements the Garena protocol construction and signing logic
-  and is therefore needed by the app. It is not covered by the MIT license;
-  all rights remain with its original author. If you are a rights holder and
-  want it removed or properly attributed, please open an issue.
+  and is therefore needed by the app. It is not covered by LICENSE or
+  LICENSE-MIT; all rights remain with its original author. If you are a rights
+  holder and want it removed or properly attributed, please open an issue.
 
-APP ARTWORK
------------
+APP ARTWORK AND SCREENSHOTS
+---------------------------
 icon-android.png
 icon-apple.png
 docs/app-avatar.jpg
+Screenshot-android.jpg
+Screenshot-iphone.jpg
 android/app/src/main/res/drawable-nodpi/app_avatar.jpg
 android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png
 android/app/src/main/res/mipmap-*/ic_launcher.png
@@ -30,11 +59,12 @@ android/app/src/main/res/mipmap-*/ic_launcher_round.png
 ios/GaranaAvatar/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
 ios/GaranaAvatar/Assets.xcassets/AppAvatar.imageset/AppAvatar.jpg
 
-  Root artwork icon-android.png and icon-apple.png was supplied by the
-  project owner for this app. The avatar images, Android adaptive launcher
-  foreground and iOS app icon are derived from those files by
-  scripts/gen_icons.py. The artwork is not covered by the MIT license unless
-  the owner holds the necessary rights.
+  Root artwork icon-android.png and icon-apple.png, screenshots
+  Screenshot-android.jpg and Screenshot-iphone.jpg, and the avatar/icon images
+  derived from the root artwork by scripts/gen_icons.py are owned by
+  Hoanqnguyen292 and are not open source. They are covered as Media by LICENSE
+  and may not be copied, modified, redistributed or reused in another
+  repository, app, website or release without prior written permission.
 
 THIRD-PARTY LIBRARIES
 ---------------------
@@ -53,4 +83,3 @@ TRADEMARKS
 ----------
 Garena is a trademark of Garena Online. This is an unofficial, community-made
 project and is not affiliated with, endorsed by or sponsored by Garena.
-

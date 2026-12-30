@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Hoanqnguyen292. All rights reserved.
+// Proprietary source-available license — see LICENSE in the repository root.
+
 import Foundation
 import SwiftUI
 import UIKit
@@ -515,7 +518,7 @@ struct ContentView: View {
                 HStack(spacing: 5) {
                     Image(systemName: "link")
                         .font(.system(size: 12, weight: .medium))
-                    Text("Mã nguồn mở trên GitHub")
+                    Text("Mã nguồn trên GitHub")
                         .font(.system(size: 13, weight: .medium))
                 }
                 .foregroundColor(theme.accent)
@@ -1120,7 +1123,7 @@ private struct SettingsView: View {
                         .foregroundColor(theme.accent)
                         .frame(width: 26)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Mã nguồn mở trên GitHub")
+                        Text("Mã nguồn trên GitHub")
                             .font(.system(size: 16, weight: .medium))
                             .foregroundColor(theme.primary)
                         Text("github.com/Hoanqnguyen292/Garana-Avatar-Changer")
@@ -1178,7 +1181,7 @@ private struct SettingsView: View {
                         Text("Giấy phép")
                             .font(.system(size: 16, weight: .medium))
                             .foregroundColor(theme.primary)
-                        Text("MIT, thành phần bên thứ ba và ghi công")
+                        Text("Điều khoản sử dụng, MIT gốc và ghi công")
                             .font(.system(size: 12))
                             .foregroundColor(theme.secondary)
                     }

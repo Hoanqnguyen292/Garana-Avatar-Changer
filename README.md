@@ -8,7 +8,7 @@
 ![iOS 15+](https://img.shields.io/badge/iOS-15%2B-000000?logo=apple&logoColor=white)
 ![Rust core](https://img.shields.io/badge/Core-Rust-B7410E?logo=rust&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Compose%20%2B%20Miuix%20%7C%20SwiftUI-2EE6C5)
-![License](https://img.shields.io/badge/License-MIT-blue)
+![License](https://img.shields.io/badge/License-Personal%20use%20only-E8894A)
 
 <img src="docs/app-avatar.jpg" width="150" align="right" alt="Ảnh đại diện của Garana Avatar Changer" />
 
@@ -115,8 +115,9 @@ LDPlayer, Nox, Android Emulator...). IPA chỉ chứa `arm64` cho iPhone thật.
   Garena ở trên (`network_security_config.xml`); iOS khai báo `NSAppTransportSecurity` →
   `NSExceptionDomains` tương ứng trong `Info.plist`. Dữ liệu ảnh/captcha trên đường truyền phụ thuộc
   vào hạ tầng Garena.
-- Bạn có thể tự kiểm tra mã nguồn và tự build APK/IPA; không có mã nhị phân đóng nào ngoài
-  `vendor/sign_cos.wasm` được ghi rõ trong [NOTICE](NOTICE).
+- Bạn có thể xem mã nguồn (source-available) và tự build APK/IPA cho mục đích cá nhân theo
+  [LICENSE](LICENSE); không có mã nhị phân đóng nào ngoài `vendor/sign_cos.wasm` được ghi rõ trong
+  [NOTICE](NOTICE).
 
 ## Cách hoạt động
 
@@ -304,8 +305,8 @@ thành **Garana Avatar Changer**.
   `android/app/build.gradle.kts`), hiện tại `versionName` `1.3.0` (`versionCode` 6).
 - [x] Vẽ bộ biểu tượng mới từ `icon-android.png` / `icon-apple.png`: `ic_launcher_foreground.png`,
   `app_avatar.jpg`, ảnh trong `docs/`, icon iOS `AppIcon-1024.png` (xem `scripts/gen_icons.py`).
-- [x] Giữ nguyên `LICENSE` gốc và dòng bản quyền của Yakayna; thêm dòng bản quyền của bạn cho
-  phần sửa đổi vào `NOTICE` và README.
+- [x] Giữ nguyên giấy phép MIT gốc trong `LICENSE-MIT` và dòng bản quyền của Yakayna; thêm giấy
+  phép nguồn khả dụng cho phần code mới của Hoanqnguyen292 trong `LICENSE` và ghi rõ trong `NOTICE`.
 - [x] Cập nhật ảnh chụp màn hình Android và iPhone cùng mô tả trong README
   (`Screenshot-android.jpg`, `Screenshot-iphone.jpg`).
 
@@ -369,8 +370,8 @@ thành **Garana Avatar Changer**.
 ### Rủi ro
 
 - Máy Windows không build hay chạy thử được bản iOS; mọi lỗi biên dịch Rust/Swift chỉ thấy trên CI.
-- `vendor/sign_cos.wasm` không thuộc MIT; vẫn phải giữ nguyên như hiện tại và cân nhắc trước khi
-  phát hành.
+- `vendor/sign_cos.wasm` không thuộc giấy phép nào trong repo; vẫn phải giữ nguyên như hiện tại và
+  cân nhắc trước khi phát hành.
 - Giao thức Garena thay đổi là app có thể ngừng hoạt động.
 
 ## Giới hạn đã biết
@@ -395,13 +396,28 @@ thành **Garana Avatar Changer**.
 
 ## Giấy phép và ghi công
 
-Mã nguồn gốc trong repo này theo giấy phép [MIT](LICENSE). **Ngoại lệ:** `vendor/sign_cos.wasm`
-được cung cấp dưới dạng binary từ tài liệu gốc, không kèm mã nguồn/giấy phép và không thuộc MIT;
-các tệp artwork trong `NOTICE` (gồm `icon-android.png`, `icon-apple.png` và ảnh phái sinh) do chủ
-dự án cung cấp. Xem [NOTICE](NOTICE) để biết chi tiết.
+Repo này **không phải mã nguồn mở theo giấy phép MIT cho toàn bộ mã nguồn**. Quyền sử dụng được
+phân tách như sau:
 
-Phần sửa đổi cho **Garana Avatar Changer** (đổi tên, biểu tượng mới, cổng iOS, CI) bản quyền
-thuộc các cộng tác viên Garana Avatar Changer; mã nguồn gốc vẫn giữ bản quyền của Yakayna.
+- **Mã nguồn gốc của Yakayna** (lịch sử v1.0.0 đến hết commit `f22f41f`, gồm các thành phần gốc
+  trong `src/` và Android trước khi được sửa đổi) vẫn theo giấy phép **MIT** — xem
+  [LICENSE-MIT](LICENSE-MIT). Quyền MIT đã cấp cho các bản đã phát hành trước đây không thể thu hồi.
+- **Mã nguồn mới và các sửa đổi của Hoanqnguyen292** từ sau v1.0.0 (gồm toàn bộ `ios/`,
+  `src/ffi.rs`, `include/garana.h`, `AppPreferences.kt`, `LegalTexts.kt`, `UpdateChecker.kt`, các
+  thay đổi trong `android/`, `src/`, `scripts/`, `.github/workflows/release.yml` và tài liệu) theo
+  giấy phép **proprietary / source-available** trong [LICENSE](LICENSE): chỉ được tải về và sử dụng
+  cá nhân, phi thương mại; **không được sao chép, sửa đổi, tạo sản phẩm phái sinh, đăng lại, phát
+  tán, bán, cho thuê hoặc cấp phép lại** nếu chưa có sự đồng ý bằng văn bản.
+- **Artwork, biểu tượng và ảnh chụp màn hình** (`icon-android.png`, `icon-apple.png`,
+  `Screenshot-android.jpg`, `Screenshot-iphone.jpg` cùng các ảnh phái sinh) thuộc bản quyền của
+  Hoanqnguyen292; không được sao chép hoặc dùng lại trong repo, ứng dụng hay trang web khác.
+- **Ngoại lệ:** `vendor/sign_cos.wasm` là binary có sẵn từ tài liệu gốc, không kèm mã
+  nguồn/giấy phép và không thuộc MIT hay LICENSE. Xem [NOTICE](NOTICE) để biết chi tiết.
+
+Nếu bạn phát hiện repo/APK/IPA giả mạo hoặc sử dụng trái phép mã nguồn, hình ảnh của dự án, hãy
+gửi báo cáo cho GitHub kèm liên kết repo chính thức
+`https://github.com/Hoanqnguyen292/Garana-Avatar-Changer` và dẫn chiếu `LICENSE`, `LICENSE-MIT`,
+`NOTICE` cùng bằng chứng bạn sở hữu ảnh chụp màn hình/artwork.
 
 Giao diện Android sử dụng [Miuix](https://github.com/compose-miuix-ui/miuix) (Apache-2.0 — xem
 [licenses/Miuix-APACHE-2.0.txt](licenses/Miuix-APACHE-2.0.txt)). Các thư viện Rust: `image`,
@@ -415,5 +431,6 @@ không được Garena bảo trợ.
 Rust core. Android uses Compose + Miuix; iOS uses SwiftUI and calls the same core through the C ABI in
 `include/garana.h`. No root, jailbreak, Termux or Node.js is required. Credentials are sent directly to
 Garena and are not persisted. Download the APK and unsigned IPA from Releases, or build them yourself
-with `scripts/build_android.py` and `ios/build_ios.sh`. See [NOTICE](NOTICE) for the prebuilt signing
-module and artwork.
+for personal, non-commercial use with `scripts/build_android.py` and `ios/build_ios.sh`. New code and
+media are proprietary source-available under [LICENSE](LICENSE); original v1.0.0 code remains MIT under
+[LICENSE-MIT](LICENSE-MIT). See [NOTICE](NOTICE) for attribution and third-party components.

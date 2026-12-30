@@ -1,22 +1,139 @@
-MIT License
+GARANA AVATAR CHANGER — PROPRIETARY SOURCE-AVAILABLE LICENSE
 
-Copyright (c) 2026 Yakayna and Garena Avatar Changer contributors
+Copyright (c) 2026 Hoanqnguyen292. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This license applies only to the New Code and Media defined in Section 1.
+It does not limit any rights granted to you under the MIT License for the
+Original Code (see LICENSE-MIT) or under the licenses of Third-Party Components.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. DEFINITIONS AND SCOPE
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+"New Code" means the original source code, modifications, additions,
+documentation and build configuration created by Hoanqnguyen292 for Garana
+Avatar Changer after the original v1.0.0 codebase, including but not limited
+to:
 
+  - ios/ — the entire iOS application, Xcode project, Swift sources, plist,
+    assets and ios/build_ios.sh;
+  - src/ffi.rs and include/garana.h;
+  - android/app/src/main/java/io/github/hoanqnguyen292/garanaavatar/AppPreferences.kt,
+    LegalTexts.kt and UpdateChecker.kt;
+  - the new code and modifications in the Android application under android/,
+    the Rust core (src/api.rs, src/client.rs, src/ffi.rs, src/jni_bridge.rs,
+    src/lib.rs), scripts/build_android.py, scripts/gen_icons.py,
+    .github/workflows/release.yml, README.md and other project documentation;
+  - the Media: icon-android.png, icon-apple.png, docs/app-avatar.jpg,
+    Screenshot-android.jpg, Screenshot-iphone.jpg, and the app icons, launcher
+    images, avatar images and other artwork under android/app/src/main/res/
+    and ios/GaranaAvatar/Assets.xcassets/ derived from them (current versions
+    added or replaced by Hoanqnguyen292).
+
+For files that contain both Original Code and New Code, this license applies
+only to the new or modified expression authored by Hoanqnguyen292; the
+pre-existing portions remain Original Code.
+
+"Original Code" means the source code authored by Yakayna in the upstream
+Garena Avatar Changer v1.0.0 history through commit f22f41f (inclusive), which
+remains licensed under the MIT License in LICENSE-MIT.
+
+"Third-Party Components" means Miuix (Apache License 2.0), Rust crates and
+other dependencies, and vendor/sign_cos.wasm (which is a supplied binary with
+no source code or license in this repository; all rights remain with its
+original author).
+
+2. LIMITED LICENSE
+
+Subject to your compliance with this license, Hoanqnguyen292 grants you a
+limited, personal, non-exclusive, non-transferable, non-sublicensable,
+revocable, royalty-free license to:
+
+  (a) download and view the New Code; and
+  (b) run the software and build and use the application solely for your own
+      personal, non-commercial purposes on devices you own or control.
+
+All rights not expressly granted in this license are reserved.
+
+3. RESTRICTIONS
+
+You may not, and may not permit or assist others to:
+
+  (a) copy, reproduce, mirror, republish, upload or redistribute the New Code
+      or Media, in whole or in part, except as strictly necessary for the
+      personal use permitted in Section 2;
+  (b) modify, adapt, translate, alter, merge or create derivative works of
+      the New Code, including creating a fork, clone, modified version or
+      competing application from it;
+  (c) distribute, publish, sublicense, sell, resell, rent, lease, loan, trade
+      or otherwise commercially exploit the New Code or Media;
+  (d) copy, publish, display or use the Media (including screenshots, icons
+      and artwork) in any other repository, application, website, release or
+      promotional material without the prior written permission of
+      Hoanqnguyen292;
+  (e) remove, obscure or alter any copyright, license, attribution or
+      proprietary notice; or
+  (f) bypass or circumvent any access control, watermark or protection measure
+      in the New Code or Media.
+
+4. OWNERSHIP
+
+Hoanqnguyen292 retains all right, title and interest, including all copyright
+and other intellectual property rights, in and to the New Code and Media.
+This license grants a limited right to use the New Code and Media; it does not
+transfer ownership or grant any implied license.
+
+5. ORIGINAL CODE AND THIRD-PARTY COMPONENTS
+
+Nothing in this license restricts, diminishes or replaces the rights granted
+to you under the MIT License for the Original Code. The full MIT text and the
+original copyright notice of Yakayna are preserved in LICENSE-MIT. Third-Party
+Components remain governed by their own licenses. vendor/sign_cos.wasm is not
+licensed under this license or the MIT License.
+
+6. TERMINATION
+
+This license and all rights granted under it terminate automatically if you
+breach any term of this license. Upon termination you must immediately stop
+using the New Code and Media and delete all copies in your possession or
+control. Termination does not limit any other remedies available to
+Hoanqnguyen292, including copyright infringement claims and takedown requests.
+
+7. NO WARRANTY AND LIMITATION OF LIABILITY
+
+THE NEW CODE AND MEDIA ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE COPYRIGHT HOLDER OR AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE NEW CODE, MEDIA OR THE USE OR
+OTHER DEALINGS IN THEM.
+
+8. TRADEMARKS
+
+This license does not grant any trademark rights. Garena is a trademark of
+Garena Online. Garana Avatar Changer is an unofficial, community-made project
+and is not affiliated with, endorsed by or sponsored by Garena.
+
+9. PERMISSION REQUESTS
+
+Any use outside the scope of this license (including redistribution,
+modification, commercial use or reuse of Media) requires prior written
+permission from Hoanqnguyen292. Requests may be sent through
+https://github.com/Hoanqnguyen292 or the repository issue tracker.
+
+---
+
+BẢN TÓM TẮT TIẾNG VIỆT (bản tiếng Anh ở trên là văn bản chính thức)
+
+• Phần mã nguồn mới và hình ảnh do Hoanqnguyen292 tạo cho Garana Avatar
+  Changer (từ sau bản gốc v1.0.0) chỉ được tải về và sử dụng cho mục đích cá
+  nhân, phi thương mại.
+• Không được sao chép, sửa đổi, tạo sản phẩm phái sinh, đăng lại, phát tán,
+  bán, cho thuê hoặc cấp phép lại mã nguồn mới và hình ảnh.
+• Không được dùng ảnh chụp màn hình, biểu tượng hoặc artwork trong repo, dự
+  án, ứng dụng hay trang web khác khi chưa có sự đồng ý bằng văn bản.
+• Phải giữ nguyên mọi thông báo bản quyền và giấy phép.
+• Vi phạm sẽ chấm dứt ngay quyền sử dụng; bạn phải ngừng sử dụng và xoá mọi
+  bản sao.
+• Mã nguồn gốc của Yakayna (lịch sử v1.0.0 đến hết commit f22f41f) vẫn theo
+  giấy phép MIT trong LICENSE-MIT; các thư viện bên thứ ba theo giấy phép
+  riêng; vendor/sign_cos.wasm không thuộc giấy phép này.

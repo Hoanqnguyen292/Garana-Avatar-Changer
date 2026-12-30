@@ -26,7 +26,7 @@
     <string name="action_submit">Đổi avatar</string>
     <string name="action_submitting">Đang xử lý…</string>
     <string name="privacy_note">Không lưu mật khẩu · Kết nối trực tiếp đến Garena</string>
-    <string name="source_link">Mã nguồn mở trên GitHub</string>
+    <string name="source_link">Mã nguồn trên GitHub</string>
     <string name="footer_version">Rust core 1.3.0 · Giao thức Garena 1.0</string>
     <string name="action_settings">Cài đặt</string>
     <string name="action_back">Quay lại</string>
@@ -81,7 +81,7 @@
     <string name="settings_privacy_policy">Chính sách quyền riêng tư</string>
     <string name="settings_privacy_policy_hint">Cách app xử lý dữ liệu của bạn</string>
     <string name="settings_license">Giấy phép</string>
-    <string name="settings_license_hint">MIT, thành phần bên thứ ba và ghi công</string>
+    <string name="settings_license_hint">Điều khoản sử dụng, MIT gốc và ghi công</string>
     <string name="privacy_policy_title">Chính sách quyền riêng tư</string>
     <string name="license_title">Giấy phép</string>
 

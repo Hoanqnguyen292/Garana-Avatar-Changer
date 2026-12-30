@@ -1,4 +1,7 @@
 /*
+ * Copyright (c) 2026 Hoanqnguyen292. All rights reserved.
+ * Proprietary source-available license — see LICENSE in the repository root.
+ *
  * Garana Avatar Changer - C interface to the Rust core (iOS / non-Java hosts).
  *
  * All operation functions return a heap-allocated UTF-8 JSON string. Release
