@@ -110,6 +110,39 @@ enum LegalTexts {
     """
 }
 
+enum AppIconOption: String, CaseIterable, Identifiable {
+    case defaultIcon = "default"
+    case android = "AppIconAndroid"
+    case violet = "AppIconViolet"
+
+    var id: String { rawValue }
+
+    var alternateName: String? {
+        self == .defaultIcon ? nil : rawValue
+    }
+
+    var title: String {
+        switch self {
+        case .defaultIcon: return "Mặc định"
+        case .android: return "Android"
+        case .violet: return "Tím neon"
+        }
+    }
+
+    var previewAsset: String {
+        switch self {
+        case .defaultIcon: return "IconPreviewDefault"
+        case .android: return "IconPreviewAndroid"
+        case .violet: return "IconPreviewViolet"
+        }
+    }
+
+    static var current: AppIconOption {
+        guard let name = UIApplication.shared.alternateIconName else { return .defaultIcon }
+        return AppIconOption(rawValue: name) ?? .defaultIcon
+    }
+}
+
 struct ReleaseInfo: Codable, Equatable {
     let tagName: String
     let version: String

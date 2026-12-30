@@ -734,6 +734,8 @@ private struct SettingsView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var legalDocument: LegalDocument?
     @State private var showChangelog = false
+    @State private var selectedIcon: AppIconOption = .defaultIcon
+    @State private var showIconError = false
 
     private let options: [ThemeOption] = [
         ThemeOption(id: "system", title: "Theo hệ thống", hint: "Tự đổi sáng/tối theo cài đặt máy", icon: "circle.lefthalf.fill"),
@@ -762,6 +764,15 @@ private struct SettingsView: View {
                     header(theme)
                     sectionTitle("Giao diện", theme: theme)
                     themeCard(theme)
+                    sectionTitle("Biểu tượng ứng dụng", theme: theme)
+                    appIconCard(theme)
+                    Text("Chọn biểu tượng hiển thị trên màn hình chính. Một số launcher có thể cần vài giây để cập nhật.")
+                        .font(.system(size: 12))
+                        .foregroundColor(theme.secondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 6)
                     sectionTitle("Cập nhật", theme: theme)
                     updatesCard(theme)
                     sectionTitle("Ảnh & lịch sử", theme: theme)
@@ -790,6 +801,65 @@ private struct SettingsView: View {
         .sheet(item: $legalDocument) { document in
             LegalDocumentView(document: document)
         }
+        .onAppear {
+            selectedIcon = AppIconOption.current
+        }
+        .alert("Không thể đổi biểu tượng", isPresented: $showIconError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Thiết bị không cho phép đổi biểu tượng lúc này.")
+        }
+    }
+
+    private func selectIcon(_ option: AppIconOption) {
+        guard option != selectedIcon else { return }
+        UIApplication.shared.setAlternateIconName(option.alternateName) { error in
+            DispatchQueue.main.async {
+                if error == nil {
+                    selectedIcon = option
+                } else {
+                    selectedIcon = AppIconOption.current
+                    showIconError = true
+                }
+            }
+        }
+    }
+
+    private func appIconCard(_ theme: AppTheme) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(AppIconOption.allCases.enumerated()), id: \.element.id) { index, option in
+                Button(action: { selectIcon(option) }) {
+                    HStack(spacing: 12) {
+                        Image(option.previewAsset)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 42, height: 42)
+                            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                        Text(option.title)
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(theme.primary)
+                        Spacer(minLength: 8)
+                        Image(systemName: selectedIcon == option ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 21))
+                            .foregroundColor(selectedIcon == option ? theme.accent : theme.secondary.opacity(0.5))
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PlainButtonStyle())
+                if index < AppIconOption.allCases.count - 1 {
+                    Rectangle()
+                        .fill(theme.outline)
+                        .frame(height: 1)
+                        .padding(.horizontal, 16)
+                }
+            }
+        }
+        .padding(.vertical, 6)
+        .background(theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.horizontal, 12)
     }
 
     private func header(_ theme: AppTheme) -> some View {

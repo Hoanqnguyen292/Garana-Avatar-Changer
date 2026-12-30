@@ -85,6 +85,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.hoanqnguyen292.garanaavatar.AppIconPreset
 import io.github.hoanqnguyen292.garanaavatar.BuildConfig
 import io.github.hoanqnguyen292.garanaavatar.CaptchaPrompt
 import io.github.hoanqnguyen292.garanaavatar.CropSession
@@ -142,6 +143,8 @@ fun AvatarApp(
     vm: MainViewModel,
     themeMode: AppThemeMode = AppThemeMode.System,
     onThemeModeChange: (AppThemeMode) -> Unit = {},
+    appIcon: AppIconPreset = AppIconPreset.Default,
+    onAppIconChange: (AppIconPreset) -> Unit = {},
 ) {
     val colors = MiuixTheme.colorScheme
     val context = LocalContext.current
@@ -218,6 +221,8 @@ fun AvatarApp(
                     vm = vm,
                     themeMode = themeMode,
                     onThemeModeChange = onThemeModeChange,
+                    appIcon = appIcon,
+                    onAppIconChange = onAppIconChange,
                     onBack = { showSettings = false },
                     onOpenSource = { openUrl(SOURCE_URL) },
                     onOpenPrivacy = { legalDocument = LegalDocument.Privacy },
@@ -1014,6 +1019,8 @@ private fun SettingsScreen(
     vm: MainViewModel,
     themeMode: AppThemeMode,
     onThemeModeChange: (AppThemeMode) -> Unit,
+    appIcon: AppIconPreset,
+    onAppIconChange: (AppIconPreset) -> Unit,
     onBack: () -> Unit,
     onOpenSource: () -> Unit,
     onOpenPrivacy: () -> Unit,
@@ -1070,6 +1077,33 @@ private fun SettingsScreen(
                     }
                 }
             }
+        }
+        item(key = "settings_app_icon") {
+            SmallTitle(text = stringResource(R.string.settings_section_icon))
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                cornerRadius = 24.dp,
+                insideMargin = PaddingValues(vertical = 6.dp),
+            ) {
+                AppIconPreset.entries.forEachIndexed { index, preset ->
+                    AppIconOptionRow(
+                        preset = preset,
+                        selected = appIcon == preset,
+                        onClick = { onAppIconChange(preset) },
+                    )
+                    if (index < AppIconPreset.entries.lastIndex) {
+                        SettingsDivider()
+                    }
+                }
+            }
+            Text(
+                text = stringResource(R.string.settings_icon_hint),
+                style = MiuixTheme.textStyles.footnote1,
+                color = colors.onBackgroundVariant,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            )
         }
         item(key = "settings_history") {
             SmallTitle(text = stringResource(R.string.settings_section_history))
@@ -1383,6 +1417,40 @@ private fun SettingsActionRow(
                 modifier = Modifier.size(18.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun AppIconOptionRow(
+    preset: AppIconPreset,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MiuixTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painter = painterResource(preset.previewRes),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(42.dp)
+                .clip(RoundedCornerShape(11.dp)),
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = stringResource(preset.labelRes),
+            style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Medium),
+            color = colors.onSurfaceContainer,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(8.dp))
+        RadioButton(selected = selected, onClick = onClick)
     }
 }
 

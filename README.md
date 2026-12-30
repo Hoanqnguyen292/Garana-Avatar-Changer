@@ -53,9 +53,10 @@ SwiftUI tối giản, cùng bố cục và luồng thao tác.
 - **Giao diện đồng bộ với biểu tượng**: bảng màu xanh ngọc/đen lấy từ `icon-android.png` và
   `icon-apple.png`; Android dùng Miuix (thẻ bo tròn, trường nhập, nút, hộp thoại), iOS dùng SwiftUI
   cùng bố cục. Có sẵn chế độ sáng và tối.
-- **Trang Cài đặt trong app**: chọn giao diện **Theo hệ thống / Sáng / Tối**, quản lý tên tài khoản
-  đã lưu và lịch sử ảnh, kiểm tra cập nhật, xem nhật ký thay đổi, phiên bản Rust core, Chính sách
-  quyền riêng tư và Giấy phép. Biểu tượng bánh răng ở góc trên màn hình chính.
+- **Trang Cài đặt trong app**: chọn giao diện **Theo hệ thống / Sáng / Tối**, chọn **biểu tượng ứng
+  dụng** từ các mẫu có sẵn (Mặc định, Android, Apple, Tím neon), quản lý tên tài khoản đã lưu và
+  lịch sử ảnh, kiểm tra cập nhật, xem nhật ký thay đổi, phiên bản Rust core, Chính sách quyền riêng
+  tư và Giấy phép. Biểu tượng bánh răng ở góc trên màn hình chính.
 - **Không lưu mật khẩu**: không ghi mật khẩu/keychain, không log, không analytics, không quảng cáo.
   Mật khẩu bị xoá khỏi màn hình sau khi thành công. Tên tài khoản (chỉ khi bật tuỳ chọn) và tối đa 8
   ảnh lịch sử được lưu cục bộ trên thiết bị và có thể xoá bất cứ lúc nào.
@@ -95,7 +96,7 @@ LDPlayer, Nox, Android Emulator...). IPA chỉ chứa `arm64` cho iPhone thật.
   Không có máy chủ trung gian, không telemetry, không SDK quảng cáo.
 - Mật khẩu chỉ nằm trong bộ nhớ trong lúc đang đổi avatar và bị xoá khỏi ô nhập sau khi thành công.
   Ứng dụng không ghi mật khẩu xuống tệp, không dùng Keychain và không sao lưu dữ liệu app
-  (`allowBackup=false` trên Android). Lựa chọn giao diện, tên tài khoản (chỉ khi bạn chủ động bật
+  (`allowBackup=false` trên Android). Lựa chọn giao diện, biểu tượng ứng dụng, tên tài khoản (chỉ khi bạn chủ động bật
   **Lưu tên tài khoản**), tối đa 8 ảnh lịch sử và trạng thái kiểm tra cập nhật được lưu cục bộ bằng
   SharedPreferences (Android) hoặc UserDefaults/thư mục riêng của app (iOS). Không có mật khẩu nào
   được lưu; bạn có thể xoá tên tài khoản và lịch sử ảnh trong Cài đặt bất cứ lúc nào.

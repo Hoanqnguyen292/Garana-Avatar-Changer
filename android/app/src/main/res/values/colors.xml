@@ -2,5 +2,7 @@
 <resources>
     <color name="window_background">#F7F5F2</color>
     <color name="accent">#C45822</color>
+    <color name="ic_launcher_apple_background">#000000</color>
+    <color name="ic_launcher_violet_background">#05020A</color>
 </resources>
 

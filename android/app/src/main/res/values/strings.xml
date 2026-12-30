@@ -38,6 +38,13 @@
     <string name="settings_theme_light_hint">Nền sáng xanh ngọc, chữ tối</string>
     <string name="settings_theme_dark">Tối</string>
     <string name="settings_theme_dark_hint">Nền tối xanh đen, hợp với biểu tượng app</string>
+    <string name="settings_section_icon">Biểu tượng ứng dụng</string>
+    <string name="settings_icon_hint">Chọn biểu tượng hiển thị trên màn hình chính. Một số launcher có thể cần vài giây để cập nhật.</string>
+    <string name="settings_icon_default">Mặc định</string>
+    <string name="settings_icon_android">Android</string>
+    <string name="settings_icon_apple">Apple</string>
+    <string name="settings_icon_violet">Tím neon</string>
+    <string name="settings_icon_failed">Không thể đổi biểu tượng trên thiết bị này.</string>
     <string name="settings_section_about">Thông tin</string>
     <string name="settings_version">Phiên bản</string>
     <string name="settings_repo_hint">github.com/Hoanqnguyen292/Garana-Avatar-Changer</string>

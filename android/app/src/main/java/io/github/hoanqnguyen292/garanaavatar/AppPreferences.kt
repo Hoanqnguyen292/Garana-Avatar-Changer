@@ -7,6 +7,7 @@ package io.github.hoanqnguyen292.garanaavatar
 object AppPreferences {
     const val NAME = "garana_settings"
     const val KEY_THEME_MODE = "theme_mode"
+    const val KEY_APP_ICON = "app_icon"
     const val KEY_SAVE_ACCOUNTS = "save_accounts"
     const val KEY_SAVED_ACCOUNTS = "saved_accounts"
     const val KEY_LAST_UPDATE_CHECK = "last_update_check"

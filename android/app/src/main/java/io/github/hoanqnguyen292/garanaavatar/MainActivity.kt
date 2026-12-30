@@ -2,6 +2,7 @@ package io.github.hoanqnguyen292.garanaavatar
 
 import android.content.Context
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -21,6 +22,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val preferences = getSharedPreferences(AppPreferences.NAME, Context.MODE_PRIVATE)
+        val appContext = applicationContext
         setContent {
             var themeMode by remember {
                 mutableStateOf(
@@ -29,6 +31,7 @@ class MainActivity : ComponentActivity() {
                     ),
                 )
             }
+            var appIcon by remember { mutableStateOf(AppIconManager.current(appContext)) }
             AvatarTheme(themeMode = themeMode) {
                 AvatarApp(
                     vm = viewModel,
@@ -38,6 +41,18 @@ class MainActivity : ComponentActivity() {
                         preferences.edit()
                             .putString(AppPreferences.KEY_THEME_MODE, mode.storageValue)
                             .apply()
+                    },
+                    appIcon = appIcon,
+                    onAppIconChange = { preset ->
+                        if (AppIconManager.apply(appContext, preset)) {
+                            appIcon = preset
+                        } else {
+                            Toast.makeText(
+                                appContext,
+                                R.string.settings_icon_failed,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
                     },
                 )
             }
