@@ -7,7 +7,29 @@ use crate::backend::Backend;
 use crate::error::{AvatarError, CoreResult};
 use crate::gxx::GxxConnection;
 use crate::http;
+use std::sync::atomic::{AtomicU8, Ordering};
 use std::time::Duration;
+
+/// Progress stages polled by the UI while a change request is running.
+pub const PROGRESS_IDLE: i32 = 0;
+pub const PROGRESS_LOGIN: i32 = 1;
+pub const PROGRESS_SIGNING: i32 = 2;
+pub const PROGRESS_UPLOADING: i32 = 3;
+pub const PROGRESS_DONE: i32 = 4;
+
+static PROGRESS_STAGE: AtomicU8 = AtomicU8::new(PROGRESS_IDLE as u8);
+
+pub fn progress_stage() -> i32 {
+    i32::from(PROGRESS_STAGE.load(Ordering::Relaxed))
+}
+
+pub fn reset_progress() {
+    PROGRESS_STAGE.store(PROGRESS_IDLE as u8, Ordering::Relaxed);
+}
+
+fn set_progress(stage: i32) {
+    PROGRESS_STAGE.store(stage.clamp(0, u8::MAX as i32) as u8, Ordering::Relaxed);
+}
 
 const STAGE_IDLE: i32 = 0;
 const STAGE_UPLOAD: i32 = 6;
@@ -145,6 +167,7 @@ impl AvatarClient {
     }
 
     pub fn login(&mut self, account: &str, password: &str) -> CoreResult<LoginOutcome> {
+        set_progress(PROGRESS_LOGIN);
         self.backend.reset()?;
         self.connection = None;
         let (code, initial_packet) = self.backend.start_login(account, password)?;
@@ -156,6 +179,7 @@ impl AvatarClient {
     }
 
     pub fn submit_captcha(&mut self, captcha_key: &str, answer: &str) -> CoreResult<LoginOutcome> {
+        set_progress(PROGRESS_LOGIN);
         let (code, initial_packet) = self.backend.retry_with_captcha(captcha_key, answer)?;
         if code != CODE_OK {
             return Err(AvatarError::from_status(code));
@@ -165,6 +189,7 @@ impl AvatarClient {
     }
 
     pub fn change_avatar(&mut self, image: &[u8], model: &str) -> CoreResult<()> {
+        set_progress(PROGRESS_SIGNING);
         if self.backend.stage()? != STAGE_IDLE {
             return Err(AvatarError::NotLoggedIn);
         }
@@ -183,6 +208,7 @@ impl AvatarClient {
         } else {
             self.timeout
         };
+        set_progress(PROGRESS_UPLOADING);
 
         let response = http::post(
             &target.host,
@@ -233,7 +259,10 @@ impl AvatarClient {
         }
 
         match self.send_and_read(&update, true, Wanted::Update)? {
-            Step::Complete => Ok(()),
+            Step::Complete => {
+                set_progress(PROGRESS_DONE);
+                Ok(())
+            }
             Step::Captcha => Err(AvatarError::CaptchaRequired),
             Step::Error(error) => Err(error),
             Step::Next(_) | Step::LoginDone => Err(AvatarError::ServerError),

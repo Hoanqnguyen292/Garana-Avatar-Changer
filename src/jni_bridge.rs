@@ -6,7 +6,7 @@
 use crate::image_processing;
 use crate::{api, CORE_VERSION};
 use jni::objects::{JByteArray, JClass, JString};
-use jni::sys::{jbyteArray, jlong, jstring};
+use jni::sys::{jbyteArray, jint, jlong, jstring};
 use jni::JNIEnv;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
@@ -133,6 +133,14 @@ pub extern "system" fn Java_io_github_hoanqnguyen292_garanaavatar_Native_cancel<
             api::cancel(handle as u64);
         }
     }));
+}
+
+#[no_mangle]
+pub extern "system" fn Java_io_github_hoanqnguyen292_garanaavatar_Native_progress<'local>(
+    _env: JNIEnv<'local>,
+    _class: JClass<'local>,
+) -> jint {
+    catch_unwind(crate::progress_stage).unwrap_or(0) as jint
 }
 
 #[no_mangle]

@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ANDROID = ROOT / "android"
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 ABIS = ("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
 DEFAULT_NDK = "29.0.14206865"
 

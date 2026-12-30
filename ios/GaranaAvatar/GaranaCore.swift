@@ -43,6 +43,10 @@ final class GaranaCore {
         takeString(garana_version()) ?? "unknown"
     }
 
+    var progress: Int {
+        Int(garana_progress())
+    }
+
     func prepareImage(_ data: Data) -> PrepareResponse {
         let pointer: UnsafeMutablePointer<CChar>? = data.withUnsafeBytes { buffer in
             garana_prepare_image(

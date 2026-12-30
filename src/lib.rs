@@ -25,6 +25,7 @@ mod jni_bridge;
 pub mod ffi;
 
 pub use api::{cancel, change_avatar, continue_captcha, ChangeResponse};
+pub use client::progress_stage;
 pub use error::{AvatarError, CoreResult};
 
 pub const CORE_VERSION: &str = env!("CARGO_PKG_VERSION");

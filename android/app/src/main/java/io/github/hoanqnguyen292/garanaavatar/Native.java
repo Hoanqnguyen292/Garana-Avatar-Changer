@@ -22,6 +22,8 @@ public final class Native {
 
     public static native void cancel(long handle);
 
+    public static native int progress();
+
     public static native String version();
 }
 

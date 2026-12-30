@@ -2,8 +2,8 @@
 
 Đổi avatar Garena trên **Android và iPhone** — gọn nhẹ, không cần root, jailbreak, Termux, Node.js hay cài thêm gói nào.
 
-[![Tải APK](https://img.shields.io/badge/APK-v1.2.1-E8894A?logo=android&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
-[![Tải IPA](https://img.shields.io/badge/IPA-v1.2.1-0A84FF?logo=apple&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
+[![Tải APK](https://img.shields.io/badge/APK-v1.3.0-E8894A?logo=android&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
+[![Tải IPA](https://img.shields.io/badge/IPA-v1.3.0-0A84FF?logo=apple&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
 ![Android 7+](https://img.shields.io/badge/Android-7%2B%20(API%2024)-3DDC84?logo=android&logoColor=white)
 ![iOS 15+](https://img.shields.io/badge/iOS-15%2B-000000?logo=apple&logoColor=white)
 ![Rust core](https://img.shields.io/badge/Core-Rust-B7410E?logo=rust&logoColor=white)
@@ -35,19 +35,30 @@ SwiftUI tối giản, cùng bố cục và luồng thao tác.
 
 - **Chỉ một tệp cài đặt**: APK cho Android hoặc IPA cho iPhone; không cần Python, Node.js, Termux hay module root.
 - **Ba bước**: chọn ảnh → nhập tài khoản/mật khẩu → đổi avatar.
-- **Tối ưu ảnh tự động**: xoay theo EXIF, cắt vuông ở giữa, đưa về 512 × 512 px trước khi tải lên.
-  Android hỗ trợ JPG, PNG, WebP, GIF, BMP; ảnh HEIC/HEIF hoặc ảnh quá lớn được xử lý qua bộ giải mã
-  của hệ điều hành (Android 9+ dùng `ImageDecoder`, iOS dùng `ImageIO`).
+- **Cắt ảnh thủ công**: sau khi chọn ảnh, kéo để di chuyển, chạm hai ngón để thu phóng, xoay 90° và
+  xem trước trong khung vuông 512 × 512 px; kết quả được xuất đúng 512 × 512 trước khi tải lên.
+- **Tiện ích ảnh**: ảnh JPG, PNG, WebP (và GIF/BMP/HEIC/HEIF qua bộ giải mã hệ điều hành) được xoay
+  theo EXIF và tối ưu kích thước; ảnh đã đổi thành công gần đây (tối đa 8 ảnh) được lưu cục bộ để
+  dùng lại, có nút xoá lịch sử.
 - **Xác minh Garena**: nếu máy chủ yêu cầu captcha, app hiện đúng ảnh xác minh và cho nhập lại.
+- **Tiến trình theo bước**: hiển thị rõ `Đang đăng nhập` → `Đang ký gói tin` → `Đang tải ảnh` →
+  `Hoàn tất`.
+- **Quản lý tên tài khoản (tuỳ chọn)**: khi chủ động bật trong Cài đặt, app lưu tên tài khoản sau khi
+  đổi avatar thành công để điền nhanh; không bao giờ lưu mật khẩu.
+- **Kiểm tra cập nhật GitHub Releases**: tự động kiểm tra tối đa một lần mỗi ngày qua API công khai,
+  hiện hộp thoại khi có bản mới, cho phép bỏ qua phiên bản và xem nhật ký thay đổi trong Cài đặt. iOS
+  mở trang phát hành bằng trình duyệt (không tự cài IPA chưa ký).
+- **Chẩn đoán lỗi**: thông báo lỗi kèm mã lỗi và nút **Sao chép chẩn đoán** (phiên bản app, nền tảng,
+  phiên bản Rust core, mã lỗi và nội dung lỗi; không gồm tài khoản, mật khẩu, ảnh hay captcha).
 - **Giao diện đồng bộ với biểu tượng**: bảng màu xanh ngọc/đen lấy từ `icon-android.png` và
   `icon-apple.png`; Android dùng Miuix (thẻ bo tròn, trường nhập, nút, hộp thoại), iOS dùng SwiftUI
   cùng bố cục. Có sẵn chế độ sáng và tối.
-- **Trang Cài đặt trong app**: chọn giao diện **Theo hệ thống / Sáng / Tối**, xem phiên bản, mở mã
-  nguồn GitHub và đọc ghi chú quyền riêng tư. Biểu tượng bánh răng ở góc trên màn hình chính.
-- **Không lưu thông tin đăng nhập xuống thiết bị**: không ghi tài khoản/mật khẩu ra tệp, không dùng
-  Keychain, không log, không analytics, không quảng cáo. Chỉ lựa chọn giao diện được lưu cục bộ
-  (SharedPreferences trên Android, UserDefaults trên iOS). Mật khẩu bị xoá khỏi màn hình sau khi
-  thành công.
+- **Trang Cài đặt trong app**: chọn giao diện **Theo hệ thống / Sáng / Tối**, quản lý tên tài khoản
+  đã lưu và lịch sử ảnh, kiểm tra cập nhật, xem nhật ký thay đổi, phiên bản Rust core, Chính sách
+  quyền riêng tư và Giấy phép. Biểu tượng bánh răng ở góc trên màn hình chính.
+- **Không lưu mật khẩu**: không ghi mật khẩu/keychain, không log, không analytics, không quảng cáo.
+  Mật khẩu bị xoá khỏi màn hình sau khi thành công. Tên tài khoản (chỉ khi bật tuỳ chọn) và tối đa 8
+  ảnh lịch sử được lưu cục bộ trên thiết bị và có thể xoá bất cứ lúc nào.
 - **Không xin quyền thừa**: Android chỉ xin `INTERNET` và dùng trình chọn ảnh hệ thống; iOS dùng
   `PHPickerViewController` nên không cần quyền thư viện ảnh.
 
@@ -82,10 +93,16 @@ LDPlayer, Nox, Android Emulator...). IPA chỉ chứa `arm64` cho iPhone thật.
 - Tài khoản, mật khẩu và ảnh chỉ được gửi **trực tiếp từ máy bạn đến các máy chủ Garena**:
   `mconnect.gxx.garenanow.com:19000`, `f.gxx.garenanow.com` và `captcha.garena.com`.
   Không có máy chủ trung gian, không telemetry, không SDK quảng cáo.
-- Mật khẩu nằm trong bộ nhớ trong lúc đang đổi avatar và bị xoá khỏi ô nhập sau khi thành công.
-  Ứng dụng không ghi tài khoản/mật khẩu xuống tệp, không sao lưu dữ liệu app (`allowBackup=false` trên
-  Android, không dùng Keychain trên iOS). Riêng lựa chọn giao diện (Theo hệ thống/Sáng/Tối) được lưu
-  cục bộ bằng SharedPreferences (Android) hoặc UserDefaults (iOS) và không chứa thông tin đăng nhập.
+- Mật khẩu chỉ nằm trong bộ nhớ trong lúc đang đổi avatar và bị xoá khỏi ô nhập sau khi thành công.
+  Ứng dụng không ghi mật khẩu xuống tệp, không dùng Keychain và không sao lưu dữ liệu app
+  (`allowBackup=false` trên Android). Lựa chọn giao diện, tên tài khoản (chỉ khi bạn chủ động bật
+  **Lưu tên tài khoản**), tối đa 8 ảnh lịch sử và trạng thái kiểm tra cập nhật được lưu cục bộ bằng
+  SharedPreferences (Android) hoặc UserDefaults/thư mục riêng của app (iOS). Không có mật khẩu nào
+  được lưu; bạn có thể xoá tên tài khoản và lịch sử ảnh trong Cài đặt bất cứ lúc nào.
+- Kiểm tra cập nhật chỉ gọi `https://api.github.com/repos/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest`
+  tối đa một lần mỗi ngày (và khi bạn bấm kiểm tra thủ công), không gửi tài khoản, mật khẩu, ảnh hay
+  mã thiết bị. Chẩn đoán lỗi được tạo cục bộ khi bạn bấm sao chép và chỉ chứa phiên bản app, nền tảng,
+  phiên bản Rust core, mã lỗi và nội dung lỗi.
 - Lõi Rust chỉ mở kết nối mạng đến các địa chỉ trên. Module ký WebAssembly chạy trong trình thông
   dịch Wasmi và chỉ được cấp hai hàm host: nguồn ngẫu nhiên của hệ điều hành và đồng hồ. Nó không
   có quyền truy cập tệp, tiến trình hay mạng.
@@ -108,11 +125,12 @@ LDPlayer, Nox, Android Emulator...). IPA chỉ chứa `arm64` cho iPhone thật.
 | `android/` | Activity, ViewModel, giao diện Compose + Miuix, chọn ảnh, hộp thoại captcha/thành công, lớp JNI mỏng `Native.java`. |
 | `ios/` | Ứng dụng SwiftUI: chọn ảnh bằng PHPicker, `ImageIO` cho HEIC/ảnh lớn, hộp thoại captcha/thành công, gọi lõi Rust qua C ABI. |
 | `src/` | Lõi Rust: đọc/chuẩn hoá ảnh, HTTP upload/captcha, khung TCP GXX, máy trạng thái đăng nhập → đổi avatar, phiên captcha, cầu JNI (`jni_bridge.rs`) và cầu C cho iOS (`ffi.rs`). |
-| `include/garana.h` | Header C cho các hàm `garana_prepare_image`, `garana_change_avatar`, `garana_continue_captcha`, `garana_cancel`, `garana_version`, `garana_free_string`. |
+| `include/garana.h` | Header C cho các hàm `garana_prepare_image`, `garana_change_avatar`, `garana_continue_captcha`, `garana_cancel`, `garana_progress`, `garana_version`, `garana_free_string`. |
 | `vendor/sign_cos.wasm` | Module ký/dựng gói tin Garena có sẵn, được nạp bằng Wasmi (không thực thi mã máy lạ). |
 
-Luồng: ảnh → Rust cắt vuông 512 × 512 → đăng nhập GXX (3 vòng, module WASM ký) → chuẩn bị form
-upload → tải lên `f.gxx.garenanow.com` → gửi yêu cầu cập nhật qua GXX → nhận `upload_complete`.
+Luồng: ảnh → cắt thủ công trong khung vuông 512 × 512 → Rust chuẩn hoá ảnh → đăng nhập GXX
+(3 vòng, module WASM ký) → chuẩn bị form upload → tải lên `f.gxx.garenanow.com` → gửi yêu cầu cập
+nhật qua GXX → nhận `upload_complete`. UI polls `garana_progress()` để hiện tiến trình theo bước.
 Nếu Garena trả `captcha_required`, phiên được giữ lại theo handle và tiếp tục sau khi bạn nhập captcha.
 Android gọi lõi qua JNI; iOS gọi cùng các hàm đó qua `src/ffi.rs` (trả JSON giống `ChangeResponse`).
 
@@ -132,7 +150,7 @@ export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/29.0.14206865"
 export JAVA_HOME=/duong/dan/jdk-17
 
 python3 scripts/build_android.py --release \
-  --out Final/GaranaAvatarChanger-v1.2.1.apk
+  --out Final/GaranaAvatarChanger-v1.3.0.apk
 ```
 
 Script tự build `.so` cho bốn ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) bằng `cargo ndk`,
@@ -146,14 +164,14 @@ script sẽ cảnh báo.
 Yêu cầu: macOS có Xcode + Rust (`rustup target add aarch64-apple-ios`).
 
 ```bash
-bash ios/build_ios.sh v1.2.1
+bash ios/build_ios.sh v1.3.0
 # hoặc chỉ build Rust cho iOS:
 cargo build --release --locked --target aarch64-apple-ios
 # rồi mở ios/GaranaAvatar.xcodeproj trong Xcode để chạy trên máy thật.
 ```
 
 `ios/build_ios.sh` build `libgarena_avatar_core.a`, gọi `xcodebuild` với `CODE_SIGNING_ALLOWED=NO`
-rồi đóng gói `Payload/GaranaAvatar.app` thành `dist/GaranaAvatarChanger-v1.2.1.ipa`.
+rồi đóng gói `Payload/GaranaAvatar.app` thành `dist/GaranaAvatarChanger-v1.3.0.ipa`.
 Trên Windows không build hay chạy thử được bản iOS; mọi lỗi biên dịch Rust/Swift chỉ thấy trên CI.
 
 ### Ký bản phát hành Android
@@ -163,7 +181,7 @@ export ANDROID_KEYSTORE_PATH=/duong/dan/release.jks
 export ANDROID_KEYSTORE_PASSWORD=...
 export ANDROID_KEY_ALIAS=garana-avatar
 export ANDROID_KEY_PASSWORD=...
-python3 scripts/build_android.py --release --out Final/GaranaAvatarChanger-v1.2.1.apk
+python3 scripts/build_android.py --release --out Final/GaranaAvatarChanger-v1.3.0.apk
 ```
 
 Không commit keystore hay mật khẩu. Workflow GitHub Actions dùng các secret
@@ -208,12 +226,13 @@ Mỗi lần gắn tag `v*`, workflow `.github/workflows/release.yml` chạy 3 jo
 1. Nếu đổi phiên bản, cập nhật đồng bộ: `versionCode`/`versionName` và `CURRENT_PROJECT_VERSION`/
    `MARKETING_VERSION` trong `android/app/build.gradle.kts` + `ios/GaranaAvatar.xcodeproj/project.pbxproj`,
    `version` trong `Cargo.toml` + `Cargo.lock`, `VERSION` trong `scripts/build_android.py`, và chuỗi
-   `footer_version` trong `android/app/src/main/res/values/strings.xml`. Bản v1.2.1 đã đồng bộ sẵn.
+   `footer_version` trong `android/app/src/main/res/values/strings.xml` (và mô tả nhật ký trong
+   `LegalTexts`). Bản v1.3.0 đã đồng bộ sẵn.
 2. Commit và push `main`:
 
    ```bash
    git add -A
-   git commit -m "release: Garana Avatar Changer v1.2.1"
+   git commit -m "release: Garana Avatar Changer v1.3.0"
    git push origin main
    ```
 
@@ -222,8 +241,8 @@ Mỗi lần gắn tag `v*`, workflow `.github/workflows/release.yml` chạy 3 jo
 3. Tạo tag và push tag:
 
    ```bash
-   git tag -a v1.2.1 -m "Garana Avatar Changer v1.2.1"
-   git push origin v1.2.1
+   git tag -a v1.3.0 -m "Garana Avatar Changer v1.3.0"
+   git push origin v1.3.0
    ```
 
 4. Vào tab **Actions** theo dõi workflow **Release**. Khi cả `android` và `ios` xanh, job `release`
@@ -232,8 +251,8 @@ Mỗi lần gắn tag `v*`, workflow `.github/workflows/release.yml` chạy 3 jo
    xoá tag cũ rồi tạo lại:
 
    ```bash
-   git tag -d v1.2.1
-   git push origin :refs/tags/v1.2.1
+   git tag -d v1.3.0
+   git push origin :refs/tags/v1.3.0
    ```
 
 Không cần secret Apple cho IPA không ký. Runner macOS miễn phí với repo công khai; repo riêng tốn
@@ -282,7 +301,7 @@ thành **Garana Avatar Changer**.
 
 - [x] Đổi tên app thành `Garana Avatar Changer` trong `strings.xml` (`app_name`, `hero_title`),
   tên package thành `io.github.hoanqnguyen292.garanaavatar` (đổi cả `applicationId` trong
-  `android/app/build.gradle.kts`), nâng `versionName` lên `1.2.1` (`versionCode` 5).
+  `android/app/build.gradle.kts`), hiện tại `versionName` `1.3.0` (`versionCode` 6).
 - [x] Vẽ bộ biểu tượng mới từ `icon-android.png` / `icon-apple.png`: `ic_launcher_foreground.png`,
   `app_avatar.jpg`, ảnh trong `docs/`, icon iOS `AppIcon-1024.png` (xem `scripts/gen_icons.py`).
 - [x] Giữ nguyên `LICENSE` gốc và dòng bản quyền của Yakayna; thêm dòng bản quyền của bạn cho

@@ -41,8 +41,7 @@ impl PrepareResponse {
     }
 
     fn to_json(&self) -> String {
-        serde_json::to_string(self)
-            .unwrap_or_else(|_| error_json("internal_error"))
+        serde_json::to_string(self).unwrap_or_else(|_| error_json("internal_error"))
     }
 }
 
@@ -96,10 +95,7 @@ fn prepare_image_result(input: *const u8, input_len: usize) -> String {
 /// `input` must point to `input_len` readable bytes (or be null when
 /// `input_len` is zero). Free the returned string with [`garana_free_string`].
 #[no_mangle]
-pub unsafe extern "C" fn garana_prepare_image(
-    input: *const u8,
-    input_len: usize,
-) -> *mut c_char {
+pub unsafe extern "C" fn garana_prepare_image(input: *const u8, input_len: usize) -> *mut c_char {
     let outcome = catch_unwind(AssertUnwindSafe(|| prepare_image_result(input, input_len)));
     into_c_string(outcome.unwrap_or_else(|_| PrepareResponse::error("internal_error").to_json()))
 }
@@ -141,7 +137,10 @@ pub unsafe extern "C" fn garana_change_avatar(
 /// `answer` must be a valid NUL-terminated UTF-8 string. Free the returned
 /// string with [`garana_free_string`].
 #[no_mangle]
-pub unsafe extern "C" fn garana_continue_captcha(handle: u64, answer: *const c_char) -> *mut c_char {
+pub unsafe extern "C" fn garana_continue_captcha(
+    handle: u64,
+    answer: *const c_char,
+) -> *mut c_char {
     let outcome = catch_unwind(AssertUnwindSafe(|| -> Result<String, &'static str> {
         let answer = c_string(answer)?;
         Ok(api::continue_captcha(handle, &answer).to_json())
@@ -157,6 +156,13 @@ pub unsafe extern "C" fn garana_continue_captcha(handle: u64, answer: *const c_c
 #[no_mangle]
 pub extern "C" fn garana_cancel(handle: u64) {
     let _ = catch_unwind(AssertUnwindSafe(|| api::cancel(handle)));
+}
+
+/// Returns the current progress stage: 0 idle, 1 signing in, 2 signing
+/// packets, 3 uploading image, 4 done.
+#[no_mangle]
+pub extern "C" fn garana_progress() -> i32 {
+    catch_unwind(crate::progress_stage).unwrap_or(0)
 }
 
 /// Returns the Rust core version as a newly allocated C string. Free it with
@@ -260,6 +266,7 @@ mod tests {
 
         let version = take(garana_version());
         assert_eq!(version, CORE_VERSION);
+        assert_eq!(garana_progress(), 0);
 
         unsafe {
             garana_cancel(987_654_321);

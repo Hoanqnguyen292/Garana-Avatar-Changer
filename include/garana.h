@@ -46,6 +46,10 @@ char *garana_continue_captcha(uint64_t handle, const char *answer);
 /* Drop a pending captcha session and close its Garena connection. */
 void garana_cancel(uint64_t handle);
 
+/* Current progress stage: 0 idle, 1 signing in, 2 signing packets, 3 uploading
+ * image, 4 done. Poll while an operation is running. */
+int32_t garana_progress(void);
+
 /* Return the Rust core version as a newly allocated string. */
 char *garana_version(void);
 

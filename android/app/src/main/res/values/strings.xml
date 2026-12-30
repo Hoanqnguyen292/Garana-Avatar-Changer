@@ -12,7 +12,7 @@
     <string name="avatar_ready_title">Ảnh đã sẵn sàng</string>
     <string name="avatar_loading_title">Đang xử lý ảnh…</string>
     <string name="avatar_empty_hint">JPG, PNG hoặc WEBP · tối đa 32 MB</string>
-    <string name="avatar_ready_hint">512 × 512 px · Tự động căn giữa</string>
+    <string name="avatar_ready_hint">512 × 512 px · Có thể kéo, thu phóng, xoay</string>
     <string name="avatar_loading_hint">Tự động căn giữa và tối ưu kích thước</string>
     <string name="action_choose_photo">Chọn ảnh</string>
     <string name="action_change_photo">Đổi ảnh</string>
@@ -27,7 +27,7 @@
     <string name="action_submitting">Đang xử lý…</string>
     <string name="privacy_note">Không lưu mật khẩu · Kết nối trực tiếp đến Garena</string>
     <string name="source_link">Mã nguồn mở trên GitHub</string>
-    <string name="footer_version">Rust core 1.2.1 · Giao thức Garena 1.0</string>
+    <string name="footer_version">Rust core 1.3.0 · Giao thức Garena 1.0</string>
     <string name="action_settings">Cài đặt</string>
     <string name="action_back">Quay lại</string>
     <string name="settings_title">Cài đặt</string>
@@ -42,7 +42,75 @@
     <string name="settings_version">Phiên bản</string>
     <string name="settings_repo_hint">github.com/Hoanqnguyen292/Garana-Avatar-Changer</string>
     <string name="settings_privacy_title">Quyền riêng tư</string>
-    <string name="settings_privacy_summary">Không lưu tài khoản hay mật khẩu. Chỉ lựa chọn giao diện được lưu trên thiết bị.</string>
+    <string name="settings_privacy_summary">Không lưu mật khẩu. Tên tài khoản (tuỳ chọn) và tối đa 8 ảnh lịch sử chỉ được lưu cục bộ trên thiết bị.</string>
+
+    <string name="section_history">Ảnh gần đây</string>
+    <string name="history_clear">Xoá</string>
+    <string name="history_item_description">Dùng lại ảnh đại diện đã lưu</string>
+    <string name="history_hint">Ảnh đã đổi thành công · tối đa 8 ảnh</string>
+    <string name="account_saved_title">Tài khoản đã lưu</string>
+    <string name="account_saved_hint">Chạm để điền nhanh · không lưu mật khẩu</string>
+
+    <string name="settings_section_history">Ảnh &amp; lịch sử</string>
+    <string name="settings_history_title">Lịch sử ảnh</string>
+    <string name="settings_history_count">%1$d ảnh</string>
+    <string name="settings_history_hint">Tối đa 8 ảnh đã đổi thành công, lưu cục bộ</string>
+    <string name="settings_clear_history">Xoá lịch sử ảnh</string>
+    <string name="settings_history_empty">Trống</string>
+
+    <string name="settings_section_accounts">Tài khoản</string>
+    <string name="settings_save_accounts">Lưu tên tài khoản</string>
+    <string name="settings_save_accounts_hint">Chỉ lưu tên tài khoản sau khi đổi avatar thành công. Không bao giờ lưu mật khẩu.</string>
+    <string name="settings_saved_accounts">Tài khoản đã lưu</string>
+    <string name="settings_no_saved_accounts">Chưa có</string>
+    <string name="settings_delete_account">Xoá %1$s</string>
+    <string name="settings_clear_accounts">Xoá tất cả tên đã lưu</string>
+
+    <string name="settings_section_updates">Cập nhật</string>
+    <string name="settings_check_update">Kiểm tra cập nhật</string>
+    <string name="update_idle">Chạm để kiểm tra GitHub Releases</string>
+    <string name="update_checking">Đang kiểm tra…</string>
+    <string name="update_up_to_date">Bạn đang dùng bản mới nhất</string>
+    <string name="update_available">Đã có phiên bản %1$s</string>
+    <string name="update_available_skipped">Đã có phiên bản %1$s (đã bỏ qua)</string>
+    <string name="update_failed">Không thể kiểm tra. Chạm để thử lại.</string>
+    <string name="settings_changelog">Nhật ký thay đổi</string>
+    <string name="settings_changelog_hint">Xem thay đổi của phiên bản hiện tại</string>
+
+    <string name="settings_rust_core">Rust core</string>
+    <string name="settings_privacy_policy">Chính sách quyền riêng tư</string>
+    <string name="settings_privacy_policy_hint">Cách app xử lý dữ liệu của bạn</string>
+    <string name="settings_license">Giấy phép</string>
+    <string name="settings_license_hint">MIT, thành phần bên thứ ba và ghi công</string>
+    <string name="privacy_policy_title">Chính sách quyền riêng tư</string>
+    <string name="license_title">Giấy phép</string>
+
+    <string name="stage_login">Đang đăng nhập</string>
+    <string name="stage_signing">Đang ký gói tin</string>
+    <string name="stage_uploading">Đang tải ảnh</string>
+    <string name="stage_done">Hoàn tất</string>
+
+    <string name="update_dialog_title">Đã có phiên bản mới</string>
+    <string name="update_dialog_summary">Phiên bản %1$s đã sẵn sàng trên GitHub Releases.</string>
+    <string name="update_action_download_apk">Tải APK</string>
+    <string name="update_action_view_release">Xem bản phát hành</string>
+    <string name="update_action_later">Để sau</string>
+    <string name="update_action_skip">Bỏ qua phiên bản này</string>
+    <string name="update_no_notes">Bản phát hành này không có ghi chú thay đổi.</string>
+    <string name="changelog_title">Có gì mới</string>
+    <string name="changelog_summary">Phiên bản %1$s</string>
+
+    <string name="diagnostics_code">Mã lỗi: %1$s</string>
+    <string name="diagnostics_copy">Sao chép chẩn đoán</string>
+    <string name="diagnostics_copied">Đã sao chép</string>
+
+    <string name="crop_title">Cắt ảnh đại diện</string>
+    <string name="crop_hint">Kéo để di chuyển · Chạm hai ngón để thu phóng · Khung vuông 512 × 512 px</string>
+    <string name="crop_rotate">Xoay 90°</string>
+    <string name="crop_reset">Đặt lại</string>
+    <string name="crop_cancel">Hủy</string>
+    <string name="crop_confirm">Dùng ảnh này</string>
+    <string name="crop_preview_description">Khung cắt ảnh đại diện</string>
 
     <string name="captcha_title">Xác minh Garena</string>
     <string name="captcha_summary">Garena yêu cầu mã xác minh. Nhập mã trong ảnh để tiếp tục.</string>

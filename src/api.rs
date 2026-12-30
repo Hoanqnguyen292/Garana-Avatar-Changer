@@ -1,6 +1,6 @@
 //! UI-facing change flow with pause/resume support for Garena captchas.
 
-use crate::client::{AvatarClient, LoginOutcome};
+use crate::client::{self, AvatarClient, LoginOutcome};
 use crate::error::{AvatarError, CoreResult};
 use crate::http;
 use base64::engine::general_purpose::STANDARD;
@@ -79,35 +79,42 @@ impl ChangeResponse {
 /// [`continue_captcha`] with the answer to resume the same session.
 pub fn change_avatar(account: &str, password: &str, image: &[u8], model: &str) -> ChangeResponse {
     if account.trim().is_empty() || password.is_empty() || image.is_empty() {
+        client::reset_progress();
         return ChangeResponse::error(&AvatarError::InvalidArgument);
     }
 
     let model = sanitize_model(model);
     let mut client = match AvatarClient::new() {
         Ok(client) => client,
-        Err(error) => return ChangeResponse::error(&error),
+        Err(error) => {
+            client::reset_progress();
+            return ChangeResponse::error(&error);
+        }
     };
 
-    match client.login(account, password) {
+    let response = match client.login(account, password) {
         Ok(LoginOutcome::LoggedIn) => finish_avatar_change(client, image, &model),
         Ok(LoginOutcome::CaptchaRequired { captcha_key }) => {
             create_captcha_session(client, image, &model, captcha_key)
         }
         Err(error) => ChangeResponse::error(&error),
-    }
+    };
+    finish_response(response)
 }
 
 /// Resumes a session that is waiting for Garena's captcha answer.
 pub fn continue_captcha(handle: u64, answer: &str) -> ChangeResponse {
     let answer = answer.trim();
     if answer.is_empty() {
+        client::reset_progress();
         return ChangeResponse::error(&AvatarError::InvalidArgument);
     }
     let Some(mut session) = take_session(handle) else {
+        client::reset_progress();
         return ChangeResponse::error(&AvatarError::InvalidState);
     };
 
-    match session.client.submit_captcha(&session.captcha_key, answer) {
+    let response = match session.client.submit_captcha(&session.captcha_key, answer) {
         Ok(LoginOutcome::LoggedIn) => {
             finish_avatar_change(session.client, &session.image, &session.model)
         }
@@ -122,12 +129,23 @@ pub fn continue_captcha(handle: u64, answer: &str) -> ChangeResponse {
             }
         }
         Err(error) => ChangeResponse::error(&error),
-    }
+    };
+    finish_response(response)
 }
 
 /// Drops a pending captcha session and closes its Garena connection.
 pub fn cancel(handle: u64) {
     let _ = take_session(handle);
+    client::reset_progress();
+}
+
+// Keep the Done stage visible after success so the UI can show the final
+// step; every other terminal result clears the progress indicator.
+fn finish_response(response: ChangeResponse) -> ChangeResponse {
+    if !response.ok {
+        client::reset_progress();
+    }
+    response
 }
 
 fn finish_avatar_change(mut client: AvatarClient, image: &[u8], model: &str) -> ChangeResponse {

@@ -20,11 +20,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val preferences = getSharedPreferences(SETTINGS_PREFERENCES, Context.MODE_PRIVATE)
+        val preferences = getSharedPreferences(AppPreferences.NAME, Context.MODE_PRIVATE)
         setContent {
             var themeMode by remember {
                 mutableStateOf(
-                    AppThemeMode.fromStorage(preferences.getString(KEY_THEME_MODE, null)),
+                    AppThemeMode.fromStorage(
+                        preferences.getString(AppPreferences.KEY_THEME_MODE, null),
+                    ),
                 )
             }
             AvatarTheme(themeMode = themeMode) {
@@ -33,15 +35,12 @@ class MainActivity : ComponentActivity() {
                     themeMode = themeMode,
                     onThemeModeChange = { mode ->
                         themeMode = mode
-                        preferences.edit().putString(KEY_THEME_MODE, mode.storageValue).apply()
+                        preferences.edit()
+                            .putString(AppPreferences.KEY_THEME_MODE, mode.storageValue)
+                            .apply()
                     },
                 )
             }
         }
-    }
-
-    private companion object {
-        const val SETTINGS_PREFERENCES = "garana_settings"
-        const val KEY_THEME_MODE = "theme_mode"
     }
 }

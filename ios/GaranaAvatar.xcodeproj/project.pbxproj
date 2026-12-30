@@ -13,6 +13,7 @@
 		A10000000000000000000004 /* PhotoPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* PhotoPicker.swift */; };
 		A10000000000000000000005 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005 /* ContentView.swift */; };
 		A10000000000000000000006 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006 /* Assets.xcassets */; };
+		A10000000000000000000007 /* GaranaFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000010 /* GaranaFeatures.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,6 +22,7 @@
 		B10000000000000000000003 /* AvatarViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarViewModel.swift; sourceTree = "<group>"; };
 		B10000000000000000000004 /* PhotoPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPicker.swift; sourceTree = "<group>"; };
 		B10000000000000000000005 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		B10000000000000000000010 /* GaranaFeatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GaranaFeatures.swift; sourceTree = "<group>"; };
 		B10000000000000000000006 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B10000000000000000000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B10000000000000000000008 /* Garana-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Garana-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -54,6 +56,7 @@
 				B10000000000000000000003 /* AvatarViewModel.swift */,
 				B10000000000000000000004 /* PhotoPicker.swift */,
 				B10000000000000000000005 /* ContentView.swift */,
+				B10000000000000000000010 /* GaranaFeatures.swift */,
 				B10000000000000000000006 /* Assets.xcassets */,
 				B10000000000000000000007 /* Info.plist */,
 				B10000000000000000000008 /* Garana-Bridging-Header.h */,
@@ -143,6 +146,7 @@
 				A10000000000000000000003 /* AvatarViewModel.swift in Sources */,
 				A10000000000000000000004 /* PhotoPicker.swift in Sources */,
 				A10000000000000000000005 /* ContentView.swift in Sources */,
+				A10000000000000000000007 /* GaranaFeatures.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -203,7 +207,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = "$(SRCROOT)/../include";
@@ -216,7 +220,7 @@
 					"$(inherited)",
 					"$(SRCROOT)/../target/aarch64-apple-ios/release",
 				);
-				MARKETING_VERSION = 1.2.1;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"$(SRCROOT)/../target/aarch64-apple-ios/release/libgarena_avatar_core.a",
@@ -238,7 +242,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = "$(SRCROOT)/../include";
@@ -251,7 +255,7 @@
 					"$(inherited)",
 					"$(SRCROOT)/../target/aarch64-apple-ios/release",
 				);
-				MARKETING_VERSION = 1.2.1;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"$(SRCROOT)/../target/aarch64-apple-ios/release/libgarena_avatar_core.a",

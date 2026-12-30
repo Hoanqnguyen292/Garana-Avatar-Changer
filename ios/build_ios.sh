@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Build an unsigned IPA for arm64 iPhone from macOS (or a GitHub macOS runner).
-# Usage: ios/build_ios.sh [tag]    (default tag: v1.2.1)
+# Usage: ios/build_ios.sh [tag]    (default tag: v1.3.0)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TAG="${1:-${TAG:-v1.2.1}}"
+TAG="${1:-${TAG:-v1.3.0}}"
 CONFIGURATION="${CONFIGURATION:-Release}"
 DERIVED_DATA="${DERIVED_DATA:-$ROOT/build/ios}"
 OUT_DIR="${OUT_DIR:-$ROOT/dist}"

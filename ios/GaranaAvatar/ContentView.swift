@@ -1,7 +1,28 @@
+import Foundation
 import SwiftUI
 import UIKit
 
 private let sourceURL = URL(string: "https://github.com/Hoanqnguyen292/Garana-Avatar-Changer")!
+
+private func openExternalURL(_ string: String) {
+    guard let url = URL(string: string), !string.isEmpty else { return }
+    UIApplication.shared.open(url)
+}
+
+private func currentAvailableRelease(_ vm: AvatarViewModel) -> ReleaseInfo? {
+    if case .available(let release) = vm.updateStatus { return release }
+    return nil
+}
+
+private func stageLabel(_ stage: Int) -> String {
+    switch stage {
+    case 1: return "Đang đăng nhập"
+    case 2: return "Đang ký gói tin"
+    case 3: return "Đang tải ảnh"
+    case 4: return "Hoàn tất"
+    default: return "Đang xử lý…"
+    }
+}
 
 private enum Field: Hashable {
     case username
@@ -81,8 +102,6 @@ struct ContentView: View {
     @State private var passwordVisible = false
     @FocusState private var focusedField: Field?
 
-    private let coreVersion = GaranaCore.shared.version
-
     private var preferredScheme: ColorScheme? {
         switch themeMode {
         case "light": return .light
@@ -100,10 +119,14 @@ struct ContentView: View {
                     hero(theme, onOpenSettings: { showSettings = true })
                     sectionTitle("Ảnh đại diện", theme: theme)
                     avatarCard(theme)
+                    if !vm.history.isEmpty {
+                        historySection(theme)
+                    }
                     sectionTitle("Tài khoản Garena", theme: theme)
                     accountCard(theme)
                     if let code = vm.errorCode {
-                        errorBanner(code, theme: theme)
+                        ErrorBannerView(vm: vm, code: code, theme: theme)
+                            .id(code)
                     }
                     submitButton(theme)
                     footer(theme)
@@ -120,6 +143,17 @@ struct ContentView: View {
             if vm.successVisible {
                 SuccessOverlay(image: vm.previewImage, vm: vm, theme: theme)
             }
+            if vm.showUpdateDialog, let release = currentAvailableRelease(vm) {
+                UpdateOverlay(
+                    release: release,
+                    theme: theme,
+                    onDismiss: vm.dismissUpdateDialog,
+                    onSkip: vm.skipAvailableVersion
+                )
+            }
+            if vm.changelogVisible {
+                ChangelogOverlay(theme: theme, onDone: vm.dismissChangelog)
+            }
         }
         .sheet(isPresented: $showPicker) {
             PhotoPicker { data in
@@ -127,8 +161,11 @@ struct ContentView: View {
                 vm.onImagePicked(data)
             }
         }
+        .fullScreenCover(item: $vm.cropSession) { session in
+            CropView(vm: vm, session: session)
+        }
         .fullScreenCover(isPresented: $showSettings) {
-            SettingsView(themeMode: $themeMode)
+            SettingsView(vm: vm, themeMode: $themeMode)
         }
         .preferredColorScheme(preferredScheme)
     }
@@ -194,7 +231,7 @@ struct ContentView: View {
         let title: String = vm.imageBusy ? "Đang xử lý ảnh…" : (vm.imageReady ? "Ảnh đã sẵn sàng" : "Chưa có ảnh")
         let hint: String = vm.imageBusy
             ? "Tự động căn giữa và tối ưu kích thước"
-            : (vm.imageReady ? "512 × 512 px · Tự động căn giữa" : "JPG, PNG hoặc WEBP · tối đa 32 MB")
+            : (vm.imageReady ? "512 × 512 px · Có thể kéo, thu phóng, xoay" : "JPG, PNG hoặc WEBP · tối đa 32 MB")
 
         return HStack(alignment: .center, spacing: 16) {
             ZStack {
@@ -284,6 +321,58 @@ struct ContentView: View {
         .padding(.horizontal, 12)
     }
 
+    private func historySection(_ theme: AppTheme) -> some View {
+        let enabled = !vm.busy && !vm.imageBusy
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Ảnh gần đây")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(theme.secondary)
+                    Text("Ảnh đã đổi thành công · tối đa 8 ảnh")
+                        .font(.system(size: 11))
+                        .foregroundColor(theme.secondary)
+                }
+                Spacer(minLength: 0)
+                Button(action: { vm.clearHistory() }) {
+                    Text("Xoá")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(theme.accent)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(theme.field)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .disabled(!enabled)
+                .opacity(enabled ? 1 : 0.5)
+            }
+            .padding(.horizontal, 24)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(vm.history) { item in
+                        Button(action: { vm.useHistoryImage(item.id) }) {
+                            Image(uiImage: item.image)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 68, height: 68)
+                                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                        .stroke(theme.outline, lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                        .disabled(!enabled)
+                        .accessibilityLabel("Dùng lại ảnh đại diện đã lưu")
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+        }
+        .padding(.top, 14)
+    }
+
     private func accountCard(_ theme: AppTheme) -> some View {
         let enabled = !vm.busy && !vm.imageBusy
         let usernameBinding = Binding<String>(
@@ -296,6 +385,39 @@ struct ContentView: View {
         )
 
         return VStack(spacing: 10) {
+            if !vm.savedAccounts.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Tài khoản đã lưu")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(theme.secondary)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(vm.savedAccounts, id: \.self) { account in
+                                Button(action: { vm.selectSavedAccount(account) }) {
+                                    HStack(spacing: 5) {
+                                        Image(systemName: "person.fill")
+                                            .font(.system(size: 11, weight: .semibold))
+                                        Text(account)
+                                            .font(.system(size: 13))
+                                            .lineLimit(1)
+                                    }
+                                    .foregroundColor(theme.primary)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 7)
+                                    .background(theme.field)
+                                    .clipShape(Capsule())
+                                }
+                                .buttonStyle(PlainButtonStyle())
+                                .disabled(!enabled)
+                            }
+                        }
+                    }
+                    Text("Chạm để điền nhanh · không lưu mật khẩu")
+                        .font(.system(size: 11))
+                        .foregroundColor(theme.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
             HStack(spacing: 10) {
                 Image(systemName: "person.crop.circle")
                     .foregroundColor(theme.secondary)
@@ -350,43 +472,33 @@ struct ContentView: View {
         .padding(.horizontal, 12)
     }
 
-    private func errorBanner(_ code: String, theme: AppTheme) -> some View {
-        HStack(alignment: .center, spacing: 10) {
-            Image(systemName: "info.circle.fill")
-                .foregroundColor(theme.errorText)
-            Text(errorMessage(code))
-                .font(.system(size: 14, weight: .medium))
-                .foregroundColor(theme.errorText)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .background(theme.errorBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .padding(.horizontal, 16)
-        .padding(.top, 14)
-    }
-
     private func submitButton(_ theme: AppTheme) -> some View {
-        Button(action: submit) {
-            HStack(spacing: 10) {
-                if vm.busy {
-                    ProgressView().tint(theme.onAccent)
+        VStack(spacing: 0) {
+            Button(action: submit) {
+                HStack(spacing: 10) {
+                    if vm.busy {
+                        ProgressView().tint(theme.onAccent)
+                    }
+                    Text(vm.busy ? stageLabel(vm.stage) : "Đổi avatar")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundColor(theme.onAccent)
                 }
-                Text(vm.busy ? "Đang xử lý…" : "Đổi avatar")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundColor(theme.onAccent)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 15)
+                .background(theme.accent)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 15)
-            .background(theme.accent)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .disabled(vm.busy || vm.imageBusy)
+            .opacity(vm.busy || vm.imageBusy ? 0.75 : 1)
+            .padding(.horizontal, 16)
+            .padding(.top, 18)
+
+            if vm.busy {
+                ProgressStepsView(stage: vm.stage, theme: theme)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+            }
         }
-        .disabled(vm.busy || vm.imageBusy)
-        .opacity(vm.busy || vm.imageBusy ? 0.75 : 1)
-        .padding(.horizontal, 16)
-        .padding(.top, 18)
     }
 
     private func footer(_ theme: AppTheme) -> some View {
@@ -410,7 +522,7 @@ struct ContentView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
             }
-            Text("Rust core \(coreVersion) · Giao thức Garena 1.0")
+            Text("Rust core \(AppInfo.coreVersion) · Giao thức Garena 1.0")
                 .font(.system(size: 11))
                 .foregroundColor(theme.secondary.opacity(0.8))
                 .multilineTextAlignment(.center)
@@ -572,6 +684,7 @@ private struct SuccessOverlay: View {
                             )
                             .accessibilityLabel("Ảnh đại diện mới")
                     }
+                    ProgressStepsView(stage: 4, theme: theme)
                     HStack(spacing: 6) {
                         Image(systemName: "lock")
                             .font(.system(size: 13))
@@ -612,9 +725,12 @@ private struct ThemeOption: Identifiable {
 }
 
 private struct SettingsView: View {
+    @ObservedObject var vm: AvatarViewModel
     @Binding var themeMode: String
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @State private var legalDocument: LegalDocument?
+    @State private var showChangelog = false
 
     private let options: [ThemeOption] = [
         ThemeOption(id: "system", title: "Theo hệ thống", hint: "Tự đổi sáng/tối theo cài đặt máy", icon: "circle.lefthalf.fill"),
@@ -631,7 +747,7 @@ private struct SettingsView: View {
     }
 
     private var appVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+        AppInfo.version == "unknown" ? "—" : AppInfo.version
     }
 
     var body: some View {
@@ -643,9 +759,15 @@ private struct SettingsView: View {
                     header(theme)
                     sectionTitle("Giao diện", theme: theme)
                     themeCard(theme)
+                    sectionTitle("Cập nhật", theme: theme)
+                    updatesCard(theme)
+                    sectionTitle("Ảnh & lịch sử", theme: theme)
+                    historyCard(theme)
+                    sectionTitle("Tài khoản", theme: theme)
+                    accountsCard(theme)
                     sectionTitle("Thông tin", theme: theme)
                     infoCard(theme)
-                    Text("Rust core \(GaranaCore.shared.version) · Giao thức Garena 1.0")
+                    Text("Rust core \(AppInfo.coreVersion) · Giao thức Garena 1.0")
                         .font(.system(size: 11))
                         .foregroundColor(theme.secondary.opacity(0.8))
                         .frame(maxWidth: .infinity)
@@ -657,8 +779,14 @@ private struct SettingsView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.bottom, 24)
             }
+            if showChangelog {
+                ChangelogOverlay(theme: theme, onDone: { showChangelog = false })
+            }
         }
         .preferredColorScheme(preferredScheme)
+        .sheet(item: $legalDocument) { document in
+            LegalDocumentView(document: document)
+        }
     }
 
     private func header(_ theme: AppTheme) -> some View {
@@ -737,6 +865,224 @@ private struct SettingsView: View {
         .padding(.horizontal, 12)
     }
 
+    private func updatesCard(_ theme: AppTheme) -> some View {
+        VStack(spacing: 0) {
+            Button(action: { vm.checkForUpdates(manual: true) }) {
+                HStack(spacing: 12) {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(theme.accent)
+                        .frame(width: 26)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Kiểm tra cập nhật")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(theme.primary)
+                        Text(vm.updateStatusText)
+                            .font(.system(size: 12))
+                            .foregroundColor(theme.secondary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    if case .checking = vm.updateStatus {
+                        ProgressView().tint(theme.accent)
+                    } else {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(theme.secondary)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PlainButtonStyle())
+            .disabled(isCheckingUpdate)
+
+            if let release = currentAvailableRelease(vm) {
+                divider(theme)
+                Button(action: {
+                    let url = release.releaseUrl.isEmpty ? (release.apkUrl ?? "") : release.releaseUrl
+                    openExternalURL(url)
+                }) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "arrow.up.right.square")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(theme.accent)
+                            .frame(width: 26)
+                        Text("Xem bản phát hành \(release.version)")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(theme.primary)
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(theme.secondary)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 14)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PlainButtonStyle())
+            }
+
+            divider(theme)
+
+            Button(action: { showChangelog = true }) {
+                HStack(spacing: 12) {
+                    Image(systemName: "list.bullet.rectangle")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(theme.accent)
+                        .frame(width: 26)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Nhật ký thay đổi")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(theme.primary)
+                        Text("Xem thay đổi của phiên bản hiện tại")
+                            .font(.system(size: 12))
+                            .foregroundColor(theme.secondary)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(theme.secondary)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PlainButtonStyle())
+        }
+        .padding(.vertical, 6)
+        .background(theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.horizontal, 12)
+    }
+
+    private var isCheckingUpdate: Bool {
+        if case .checking = vm.updateStatus { return true }
+        return false
+    }
+
+    private func historyCard(_ theme: AppTheme) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Image(systemName: "photo.stack")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(theme.accent)
+                    .frame(width: 26)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Lịch sử ảnh")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(theme.primary)
+                    Text("Tối đa 8 ảnh đã đổi thành công, lưu cục bộ")
+                        .font(.system(size: 12))
+                        .foregroundColor(theme.secondary)
+                }
+                Spacer(minLength: 8)
+                Text(vm.history.isEmpty ? "Trống" : "\(vm.history.count) ảnh")
+                    .font(.system(size: 14))
+                    .foregroundColor(theme.secondary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+
+            divider(theme)
+
+            Button(action: { vm.clearHistory() }) {
+                Text("Xoá lịch sử ảnh")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(vm.history.isEmpty ? theme.secondary.opacity(0.6) : theme.accent)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 14)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PlainButtonStyle())
+            .disabled(vm.history.isEmpty)
+        }
+        .padding(.vertical, 6)
+        .background(theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.horizontal, 12)
+    }
+
+    private func accountsCard(_ theme: AppTheme) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Image(systemName: "person.crop.circle")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(theme.accent)
+                    .frame(width: 26)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Lưu tên tài khoản")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(theme.primary)
+                    Text("Chỉ lưu tên tài khoản sau khi đổi avatar thành công. Không bao giờ lưu mật khẩu.")
+                        .font(.system(size: 12))
+                        .foregroundColor(theme.secondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Toggle("", isOn: Binding(
+                    get: { vm.saveAccountsEnabled },
+                    set: { vm.updateSaveAccountsEnabled($0) }
+                ))
+                .labelsHidden()
+                .tint(theme.accent)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+
+            divider(theme)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Tài khoản đã lưu")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(theme.secondary)
+                if vm.savedAccounts.isEmpty {
+                    Text("Chưa có")
+                        .font(.system(size: 14))
+                        .foregroundColor(theme.secondary)
+                } else {
+                    ForEach(vm.savedAccounts, id: \.self) { account in
+                        HStack(spacing: 10) {
+                            Image(systemName: "person.fill")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundColor(theme.accent)
+                            Text(account)
+                                .font(.system(size: 15))
+                                .foregroundColor(theme.primary)
+                                .lineLimit(1)
+                            Spacer(minLength: 8)
+                            Button(action: { vm.removeSavedAccount(account) }) {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.system(size: 19))
+                                    .foregroundColor(theme.secondary)
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            .accessibilityLabel("Xoá \(account)")
+                        }
+                    }
+                    Button(action: { vm.clearSavedAccounts() }) {
+                        Text("Xoá tất cả tên đã lưu")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(theme.accent)
+                            .padding(.top, 4)
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+        }
+        .padding(.vertical, 6)
+        .background(theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.horizontal, 12)
+    }
+
     private func infoCard(_ theme: AppTheme) -> some View {
         VStack(spacing: 0) {
             HStack {
@@ -751,10 +1097,21 @@ private struct SettingsView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
 
-            Rectangle()
-                .fill(theme.outline)
-                .frame(height: 1)
-                .padding(.horizontal, 16)
+            divider(theme)
+
+            HStack {
+                Text("Rust core")
+                    .font(.system(size: 16))
+                    .foregroundColor(theme.primary)
+                Spacer(minLength: 12)
+                Text(AppInfo.coreVersion)
+                    .font(.system(size: 14))
+                    .foregroundColor(theme.secondary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+
+            divider(theme)
 
             Link(destination: sourceURL) {
                 HStack(spacing: 12) {
@@ -782,10 +1139,61 @@ private struct SettingsView: View {
                 .contentShape(Rectangle())
             }
 
-            Rectangle()
-                .fill(theme.outline)
-                .frame(height: 1)
+            divider(theme)
+
+            Button(action: { legalDocument = .privacy }) {
+                HStack(spacing: 12) {
+                    Image(systemName: "hand.raised.fill")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(theme.accent)
+                        .frame(width: 26)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Chính sách quyền riêng tư")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(theme.primary)
+                        Text("Cách app xử lý dữ liệu của bạn")
+                            .font(.system(size: 12))
+                            .foregroundColor(theme.secondary)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(theme.secondary)
+                }
                 .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PlainButtonStyle())
+
+            divider(theme)
+
+            Button(action: { legalDocument = .license }) {
+                HStack(spacing: 12) {
+                    Image(systemName: "doc.text.fill")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(theme.accent)
+                        .frame(width: 26)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Giấy phép")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(theme.primary)
+                        Text("MIT, thành phần bên thứ ba và ghi công")
+                            .font(.system(size: 12))
+                            .foregroundColor(theme.secondary)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(theme.secondary)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PlainButtonStyle())
+
+            divider(theme)
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
@@ -796,7 +1204,7 @@ private struct SettingsView: View {
                         .font(.system(size: 16, weight: .medium))
                         .foregroundColor(theme.primary)
                 }
-                Text("Không lưu tài khoản hay mật khẩu. Chỉ lựa chọn giao diện được lưu trên thiết bị.")
+                Text("Không lưu mật khẩu. Tên tài khoản (tuỳ chọn) và tối đa 8 ảnh lịch sử chỉ được lưu cục bộ trên thiết bị.")
                     .font(.system(size: 13))
                     .foregroundColor(theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -809,6 +1217,479 @@ private struct SettingsView: View {
         .background(theme.card)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .padding(.horizontal, 12)
+    }
+
+    private func divider(_ theme: AppTheme) -> some View {
+        Rectangle()
+            .fill(theme.outline)
+            .frame(height: 1)
+            .padding(.horizontal, 16)
+    }
+}
+
+private struct ErrorBannerView: View {
+    @ObservedObject var vm: AvatarViewModel
+    let code: String
+    let theme: AppTheme
+    @State private var copied = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "info.circle.fill")
+                    .foregroundColor(theme.errorText)
+                Text(errorMessage(code))
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundColor(theme.errorText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: 10) {
+                Text("Mã lỗi: \(code)")
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundColor(theme.errorText.opacity(0.85))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+                Button(action: copyDiagnostics) {
+                    Text(copied ? "Đã sao chép" : "Sao chép chẩn đoán")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(theme.accent)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(theme.card)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                .buttonStyle(PlainButtonStyle())
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(theme.errorBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(.horizontal, 16)
+        .padding(.top, 14)
+    }
+
+    private func copyDiagnostics() {
+        UIPasteboard.general.string = vm.buildDiagnostics(code: code, message: errorMessage(code))
+        copied = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+            copied = false
+        }
+    }
+}
+
+private struct StageStep: Identifiable {
+    let id: Int
+    let title: String
+}
+
+private let stageSteps: [StageStep] = [
+    StageStep(id: 1, title: "Đang đăng nhập"),
+    StageStep(id: 2, title: "Đang ký gói tin"),
+    StageStep(id: 3, title: "Đang tải ảnh"),
+    StageStep(id: 4, title: "Hoàn tất"),
+]
+
+private struct ProgressStepsView: View {
+    let stage: Int
+    let theme: AppTheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(stageSteps) { step in
+                let done = stage >= 4 || stage > step.id
+                let active = (stage == step.id && stage < 4) || (stage < 1 && step.id == 1)
+                HStack(spacing: 8) {
+                    Image(systemName: done ? "checkmark.circle.fill" : (active ? "circle.inset.filled" : "circle"))
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(done || active ? theme.accent : theme.secondary.opacity(0.6))
+                    Text(step.title)
+                        .font(.system(size: 13, weight: active ? .semibold : .regular))
+                        .foregroundColor(done || active ? theme.primary : theme.secondary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}
+
+private struct CropView: View {
+    @ObservedObject var vm: AvatarViewModel
+    let session: CropSession
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var zoom: CGFloat = 1
+    @State private var zoomStart: CGFloat = 1
+    @State private var offset = CGSize.zero
+    @State private var offsetStart = CGSize.zero
+    @State private var rotation = 0
+
+    var body: some View {
+        let theme = AppTheme(scheme: colorScheme)
+        ZStack {
+            theme.surface.ignoresSafeArea()
+            VStack(spacing: 12) {
+                header(theme)
+                GeometryReader { geo in
+                    let side = max(120, min(geo.size.width - 32, geo.size.height - 8))
+                    cropPreview(theme: theme, side: side)
+                        .frame(width: side, height: side)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                Text("Kéo để di chuyển · Chạm hai ngón để thu phóng · Khung vuông 512 × 512 px")
+                    .font(.system(size: 12))
+                    .foregroundColor(theme.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 22)
+                if let code = vm.errorCode {
+                    Text(errorMessage(code))
+                        .font(.system(size: 13))
+                        .foregroundColor(theme.errorText)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 22)
+                }
+                controls(theme)
+                actionRow(theme)
+            }
+            .padding(.vertical, 8)
+            if vm.imageBusy {
+                Color.black.opacity(0.35).ignoresSafeArea()
+                ProgressView().tint(theme.accent)
+            }
+        }
+    }
+
+    private func header(_ theme: AppTheme) -> some View {
+        HStack(spacing: 10) {
+            Button(action: cancel) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(theme.primary)
+                    .frame(width: 40, height: 40)
+                    .background(theme.field)
+                    .clipShape(Circle())
+            }
+            .accessibilityLabel("Hủy")
+            Text("Cắt ảnh đại diện")
+                .font(.system(size: 22, weight: .bold))
+                .foregroundColor(theme.primary)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private func cropPreview(theme: AppTheme, side: CGFloat) -> some View {
+        let image = session.image
+        let width = max(1, image.size.width)
+        let height = max(1, image.size.height)
+        let fit = max(side / width, side / height)
+        return ZStack {
+            Color.white
+            Image(uiImage: image)
+                .resizable()
+                .frame(width: width * fit * zoom, height: height * fit * zoom)
+                .rotationEffect(.degrees(Double(rotation)))
+                .offset(x: offset.width * side, y: offset.height * side)
+        }
+        .frame(width: side, height: side)
+        .clipped()
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .stroke(theme.accent, lineWidth: 2)
+        )
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 1)
+                .onChanged { value in
+                    offset = CGSize(
+                        width: offsetStart.width + value.translation.width / side,
+                        height: offsetStart.height + value.translation.height / side
+                    )
+                }
+                .onEnded { _ in offsetStart = offset }
+        )
+        .simultaneousGesture(
+            MagnificationGesture()
+                .onChanged { value in
+                    zoom = min(max(zoomStart * value, 1), 5)
+                }
+                .onEnded { _ in zoomStart = zoom }
+        )
+        .accessibilityLabel("Khung cắt ảnh đại diện")
+    }
+
+    private func controls(_ theme: AppTheme) -> some View {
+        HStack(spacing: 10) {
+            Button(action: {
+                rotation = (rotation + 90) % 360
+            }) {
+                HStack(spacing: 6) {
+                    Image(systemName: "rotate.right")
+                        .font(.system(size: 14, weight: .semibold))
+                    Text("Xoay 90°")
+                        .font(.system(size: 14, weight: .semibold))
+                }
+                .foregroundColor(theme.primary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 11)
+                .background(theme.card)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .buttonStyle(PlainButtonStyle())
+            .disabled(vm.imageBusy)
+
+            Button(action: resetTransform) {
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 14, weight: .semibold))
+                    Text("Đặt lại")
+                        .font(.system(size: 14, weight: .semibold))
+                }
+                .foregroundColor(theme.primary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 11)
+                .background(theme.card)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .buttonStyle(PlainButtonStyle())
+            .disabled(vm.imageBusy)
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private func actionRow(_ theme: AppTheme) -> some View {
+        HStack(spacing: 10) {
+            Button(action: cancel) {
+                Text("Hủy")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(theme.primary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background(theme.field)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            }
+            .buttonStyle(PlainButtonStyle())
+            .disabled(vm.imageBusy)
+
+            Button(action: confirm) {
+                Text("Dùng ảnh này")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(theme.onAccent)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background(theme.accent)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            }
+            .buttonStyle(PlainButtonStyle())
+            .disabled(vm.imageBusy)
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private func resetTransform() {
+        zoom = 1
+        zoomStart = 1
+        offset = .zero
+        offsetStart = .zero
+        rotation = 0
+    }
+
+    private func cancel() {
+        if vm.imageBusy { return }
+        vm.cancelCrop()
+        dismiss()
+    }
+
+    private func confirm() {
+        if vm.imageBusy { return }
+        vm.confirmCrop(
+            zoom: zoom,
+            offsetX: offset.width,
+            offsetY: offset.height,
+            rotationDegrees: rotation
+        )
+    }
+}
+
+private struct UpdateOverlay: View {
+    let release: ReleaseInfo
+    let theme: AppTheme
+    let onDismiss: () -> Void
+    let onSkip: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.45)
+                .ignoresSafeArea()
+                .onTapGesture(perform: onDismiss)
+
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Đã có phiên bản mới")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundColor(theme.primary)
+                Text("Phiên bản \(release.version) đã sẵn sàng trên GitHub Releases.")
+                    .font(.system(size: 14))
+                    .foregroundColor(theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+
+                ScrollView {
+                    Text(release.notes.isEmpty ? "Bản phát hành này không có ghi chú thay đổi." : release.notes)
+                        .font(.system(size: 13))
+                        .foregroundColor(theme.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                }
+                .frame(maxHeight: 170)
+                .background(theme.field)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.top, 14)
+
+                if !release.releaseUrl.isEmpty {
+                    Button(action: {
+                        openExternalURL(release.releaseUrl)
+                        onDismiss()
+                    }) {
+                        Text("Xem bản phát hành")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(theme.onAccent)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 13)
+                            .background(theme.accent)
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    .padding(.top, 16)
+                }
+
+                Button(action: onDismiss) {
+                    Text("Để sau")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(theme.primary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(theme.field)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+                .buttonStyle(PlainButtonStyle())
+                .padding(.top, 10)
+
+                Button(action: onSkip) {
+                    Text("Bỏ qua phiên bản này")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(theme.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                }
+                .buttonStyle(PlainButtonStyle())
+                .padding(.top, 4)
+            }
+            .padding(20)
+            .background(theme.card)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .padding(.horizontal, 24)
+            .frame(maxWidth: 420)
+        }
+    }
+}
+
+private struct ChangelogOverlay: View {
+    let theme: AppTheme
+    let onDone: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.45)
+                .ignoresSafeArea()
+                .onTapGesture(perform: onDone)
+
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Có gì mới")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundColor(theme.primary)
+                Text("Phiên bản \(AppInfo.version)")
+                    .font(.system(size: 14))
+                    .foregroundColor(theme.secondary)
+                    .padding(.top, 4)
+                ScrollView {
+                    Text(LegalTexts.changelog)
+                        .font(.system(size: 13))
+                        .foregroundColor(theme.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxHeight: 300)
+                .padding(.top, 12)
+                Button(action: onDone) {
+                    Text("Xong")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(theme.onAccent)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(theme.accent)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+                .buttonStyle(PlainButtonStyle())
+                .padding(.top, 14)
+            }
+            .padding(20)
+            .background(theme.card)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .padding(.horizontal, 24)
+            .frame(maxWidth: 420)
+        }
+    }
+}
+
+private struct LegalDocumentView: View {
+    let document: LegalDocument
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let theme = AppTheme(scheme: colorScheme)
+        ZStack {
+            theme.surface.ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text(document.title)
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundColor(theme.primary)
+                        .lineLimit(2)
+                    Spacer(minLength: 12)
+                    Button(action: { dismiss() }) {
+                        Text("Xong")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(theme.accent)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(theme.field)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
+                .padding(.bottom, 10)
+
+                ScrollView {
+                    Text(document.body)
+                        .font(.system(size: 13))
+                        .foregroundColor(theme.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 24)
+                }
+            }
+        }
     }
 }
 
