@@ -97,16 +97,12 @@ enum LegalTexts {
     """
 
     static let changelog = """
-    Phiên bản 1.3.0
+    Phiên bản 1.4.0
 
-    • Kiểm tra cập nhật từ GitHub Releases: tự động kiểm tra tối đa 1 lần/ngày, hiện thông báo trong app và cho phép bỏ qua phiên bản.
-    • Trình cắt ảnh thủ công: kéo, thu phóng, xoay 90° và xem trước khung vuông 512 × 512.
-    • Lịch sử ảnh gần đây: lưu tối đa 8 ảnh đã dùng thành công trong bộ nhớ riêng của app, có nút xoá.
-    • Quản lý tên tài khoản: tuỳ chọn lưu tên tài khoản (không lưu mật khẩu) để chọn nhanh.
-    • Tiến trình theo bước: Đang đăng nhập → Đang ký gói tin → Đang tải ảnh → Hoàn tất.
-    • Chẩn đoán lỗi: hiển thị mã lỗi và nút sao chép chẩn đoán (không gồm tài khoản, mật khẩu, ảnh hay captcha).
-    • Cài đặt mở rộng: Chính sách quyền riêng tư, Giấy phép, phiên bản Rust core, nhật ký thay đổi.
-    • Tương thích Android 7.0+ với 4 kiến trúc và iOS 15+ (IPA không dấu).
+    • Biểu tượng ứng dụng có sẵn: chọn Mặc định, Tím neon và kiểu Android (iOS) hoặc Apple (Android) trong Cài đặt.
+    • iOS: phản hồi rung bằng Taptic Engine/Core Haptics với 4 kiểu Tinh tế, Tiêu chuẩn, Mạnh mẽ, Gợn sóng; có thể tắt, đổi kiểu và thử ngay trong Cài đặt.
+    • Chuyển động mượt khi chuyển màn hình, chọn ảnh, xoay ảnh, tiến trình và hoàn tất trên cả Android và iOS.
+    • Vẫn hỗ trợ Android 7.0+ với 4 kiến trúc: arm64-v8a, armeabi-v7a, x86_64, x86 và iOS 15+ (IPA không dấu).
     """
 }
 

@@ -2,8 +2,8 @@
 
 Đổi avatar Garena trên **Android và iPhone** — gọn nhẹ, không cần root, jailbreak, Termux, Node.js hay cài thêm gói nào.
 
-[![Tải APK](https://img.shields.io/badge/APK-v1.3.0-E8894A?logo=android&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
-[![Tải IPA](https://img.shields.io/badge/IPA-v1.3.0-0A84FF?logo=apple&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
+[![Tải APK](https://img.shields.io/badge/APK-v1.4.0-E8894A?logo=android&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
+[![Tải IPA](https://img.shields.io/badge/IPA-v1.4.0-0A84FF?logo=apple&logoColor=white)](https://github.com/Hoanqnguyen292/Garana-Avatar-Changer/releases/latest)
 ![Android 7+](https://img.shields.io/badge/Android-7%2B%20(API%2024)-3DDC84?logo=android&logoColor=white)
 ![iOS 15+](https://img.shields.io/badge/iOS-15%2B-000000?logo=apple&logoColor=white)
 ![Rust core](https://img.shields.io/badge/Core-Rust-B7410E?logo=rust&logoColor=white)
@@ -57,6 +57,10 @@ SwiftUI tối giản, cùng bố cục và luồng thao tác.
   dụng** từ các mẫu có sẵn (Mặc định, Android, Apple, Tím neon), quản lý tên tài khoản đã lưu và
   lịch sử ảnh, kiểm tra cập nhật, xem nhật ký thay đổi, phiên bản Rust core, Chính sách quyền riêng
   tư và Giấy phép. Biểu tượng bánh răng ở góc trên màn hình chính.
+- **Phản hồi rung & chuyển động**: trên iPhone, Taptic Engine/Core Haptics tạo 4 kiểu rung
+  (**Tinh tế, Tiêu chuẩn, Mạnh mẽ, Gợn sóng**) cho chọn, xoay ảnh, thành công và lỗi; có thể tắt,
+  đổi kiểu hoặc thử ngay trong Cài đặt (máy không hỗ trợ sẽ dùng rung hệ thống). Cả Android và iOS
+  đều có chuyển động mượt khi chuyển màn hình, chọn ảnh/biểu tượng, xoay ảnh và hoàn tất.
 - **Không lưu mật khẩu**: không ghi mật khẩu/keychain, không log, không analytics, không quảng cáo.
   Mật khẩu bị xoá khỏi màn hình sau khi thành công. Tên tài khoản (chỉ khi bật tuỳ chọn) và tối đa 8
   ảnh lịch sử được lưu cục bộ trên thiết bị và có thể xoá bất cứ lúc nào.
@@ -96,7 +100,7 @@ LDPlayer, Nox, Android Emulator...). IPA chỉ chứa `arm64` cho iPhone thật.
   Không có máy chủ trung gian, không telemetry, không SDK quảng cáo.
 - Mật khẩu chỉ nằm trong bộ nhớ trong lúc đang đổi avatar và bị xoá khỏi ô nhập sau khi thành công.
   Ứng dụng không ghi mật khẩu xuống tệp, không dùng Keychain và không sao lưu dữ liệu app
-  (`allowBackup=false` trên Android). Lựa chọn giao diện, biểu tượng ứng dụng, tên tài khoản (chỉ khi bạn chủ động bật
+  (`allowBackup=false` trên Android). Lựa chọn giao diện, biểu tượng ứng dụng, phản hồi rung (iOS), tên tài khoản (chỉ khi bạn chủ động bật
   **Lưu tên tài khoản**), tối đa 8 ảnh lịch sử và trạng thái kiểm tra cập nhật được lưu cục bộ bằng
   SharedPreferences (Android) hoặc UserDefaults/thư mục riêng của app (iOS). Không có mật khẩu nào
   được lưu; bạn có thể xoá tên tài khoản và lịch sử ảnh trong Cài đặt bất cứ lúc nào.
@@ -152,7 +156,7 @@ export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/29.0.14206865"
 export JAVA_HOME=/duong/dan/jdk-17
 
 python3 scripts/build_android.py --release \
-  --out Final/GaranaAvatarChanger-v1.3.0.apk
+  --out Final/GaranaAvatarChanger-v1.4.0.apk
 ```
 
 Script tự build `.so` cho bốn ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) bằng `cargo ndk`,
@@ -166,14 +170,14 @@ script sẽ cảnh báo.
 Yêu cầu: macOS có Xcode + Rust (`rustup target add aarch64-apple-ios`).
 
 ```bash
-bash ios/build_ios.sh v1.3.0
+bash ios/build_ios.sh v1.4.0
 # hoặc chỉ build Rust cho iOS:
 cargo build --release --locked --target aarch64-apple-ios
 # rồi mở ios/GaranaAvatar.xcodeproj trong Xcode để chạy trên máy thật.
 ```
 
 `ios/build_ios.sh` build `libgarena_avatar_core.a`, gọi `xcodebuild` với `CODE_SIGNING_ALLOWED=NO`
-rồi đóng gói `Payload/GaranaAvatar.app` thành `dist/GaranaAvatarChanger-v1.3.0.ipa`.
+rồi đóng gói `Payload/GaranaAvatar.app` thành `dist/GaranaAvatarChanger-v1.4.0.ipa`.
 Trên Windows không build hay chạy thử được bản iOS; mọi lỗi biên dịch Rust/Swift chỉ thấy trên CI.
 
 ### Ký bản phát hành Android
@@ -183,7 +187,7 @@ export ANDROID_KEYSTORE_PATH=/duong/dan/release.jks
 export ANDROID_KEYSTORE_PASSWORD=...
 export ANDROID_KEY_ALIAS=garana-avatar
 export ANDROID_KEY_PASSWORD=...
-python3 scripts/build_android.py --release --out Final/GaranaAvatarChanger-v1.3.0.apk
+python3 scripts/build_android.py --release --out Final/GaranaAvatarChanger-v1.4.0.apk
 ```
 
 Không commit keystore hay mật khẩu. Workflow GitHub Actions dùng các secret
@@ -229,12 +233,12 @@ Mỗi lần gắn tag `v*`, workflow `.github/workflows/release.yml` chạy 3 jo
    `MARKETING_VERSION` trong `android/app/build.gradle.kts` + `ios/GaranaAvatar.xcodeproj/project.pbxproj`,
    `version` trong `Cargo.toml` + `Cargo.lock`, `VERSION` trong `scripts/build_android.py`, và chuỗi
    `footer_version` trong `android/app/src/main/res/values/strings.xml` (và mô tả nhật ký trong
-   `LegalTexts`). Bản v1.3.0 đã đồng bộ sẵn.
+   `LegalTexts`). Bản v1.4.0 đã đồng bộ sẵn.
 2. Commit và push `main`:
 
    ```bash
    git add -A
-   git commit -m "release: Garana Avatar Changer v1.3.0"
+   git commit -m "release: Garana Avatar Changer v1.4.0"
    git push origin main
    ```
 
@@ -243,8 +247,8 @@ Mỗi lần gắn tag `v*`, workflow `.github/workflows/release.yml` chạy 3 jo
 3. Tạo tag và push tag:
 
    ```bash
-   git tag -a v1.3.0 -m "Garana Avatar Changer v1.3.0"
-   git push origin v1.3.0
+   git tag -a v1.4.0 -m "Garana Avatar Changer v1.4.0"
+   git push origin v1.4.0
    ```
 
 4. Vào tab **Actions** theo dõi workflow **Release**. Khi cả `android` và `ios` xanh, job `release`
@@ -253,8 +257,8 @@ Mỗi lần gắn tag `v*`, workflow `.github/workflows/release.yml` chạy 3 jo
    xoá tag cũ rồi tạo lại:
 
    ```bash
-   git tag -d v1.3.0
-   git push origin :refs/tags/v1.3.0
+   git tag -d v1.4.0
+   git push origin :refs/tags/v1.4.0
    ```
 
 Không cần secret Apple cho IPA không ký. Runner macOS miễn phí với repo công khai; repo riêng tốn
@@ -303,7 +307,7 @@ thành **Garana Avatar Changer**.
 
 - [x] Đổi tên app thành `Garana Avatar Changer` trong `strings.xml` (`app_name`, `hero_title`),
   tên package thành `io.github.hoanqnguyen292.garanaavatar` (đổi cả `applicationId` trong
-  `android/app/build.gradle.kts`), hiện tại `versionName` `1.3.0` (`versionCode` 6).
+  `android/app/build.gradle.kts`), hiện tại `versionName` `1.4.0` (`versionCode` 7).
 - [x] Vẽ bộ biểu tượng mới từ `icon-android.png` / `icon-apple.png`: `ic_launcher_foreground.png`,
   `app_avatar.jpg`, ảnh trong `docs/`, icon iOS `AppIcon-1024.png` (xem `scripts/gen_icons.py`).
 - [x] Giữ nguyên giấy phép MIT gốc trong `LICENSE-MIT` và dòng bản quyền của Yakayna; thêm giấy

@@ -12,6 +12,37 @@ private func openExternalURL(_ string: String) {
     UIApplication.shared.open(url)
 }
 
+private struct PressableButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(configuration.isPressed ? 0.9 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.78), value: configuration.isPressed)
+    }
+}
+
+private struct OverlayAppearModifier: ViewModifier {
+    @State private var appeared = false
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(appeared ? 1 : 0.92)
+            .opacity(appeared ? 1 : 0)
+            .offset(y: appeared ? 0 : 16)
+            .onAppear {
+                withAnimation(.spring(response: 0.36, dampingFraction: 0.82)) {
+                    appeared = true
+                }
+            }
+    }
+}
+
+private extension View {
+    func overlayAppear() -> some View {
+        modifier(OverlayAppearModifier())
+    }
+}
+
 private func currentAvailableRelease(_ vm: AvatarViewModel) -> ReleaseInfo? {
     if case .available(let release) = vm.updateStatus { return release }
     return nil
@@ -103,6 +134,7 @@ struct ContentView: View {
     @State private var showPicker = false
     @State private var showSettings = false
     @State private var passwordVisible = false
+    @State private var contentAppeared = false
     @FocusState private var focusedField: Field?
 
     private var preferredScheme: ColorScheme? {
@@ -120,31 +152,50 @@ struct ContentView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     hero(theme, onOpenSettings: { showSettings = true })
+                        .opacity(contentAppeared ? 1 : 0)
+                        .offset(y: contentAppeared ? 0 : -10)
                     sectionTitle("Ảnh đại diện", theme: theme)
+                        .opacity(contentAppeared ? 1 : 0)
                     avatarCard(theme)
+                        .opacity(contentAppeared ? 1 : 0)
+                        .offset(y: contentAppeared ? 0 : 16)
                     if !vm.history.isEmpty {
                         historySection(theme)
+                            .transition(.opacity.combined(with: .move(edge: .top)))
                     }
                     sectionTitle("Tài khoản Garena", theme: theme)
+                        .opacity(contentAppeared ? 1 : 0)
                     accountCard(theme)
+                        .opacity(contentAppeared ? 1 : 0)
+                        .offset(y: contentAppeared ? 0 : 16)
                     if let code = vm.errorCode {
                         ErrorBannerView(vm: vm, code: code, theme: theme)
                             .id(code)
+                            .transition(.move(edge: .top).combined(with: .opacity))
                     }
                     submitButton(theme)
+                        .opacity(contentAppeared ? 1 : 0)
+                        .offset(y: contentAppeared ? 0 : 16)
                     footer(theme)
+                        .opacity(contentAppeared ? 1 : 0)
                 }
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 4)
                 .padding(.bottom, 24)
             }
+            .animation(.spring(response: 0.4, dampingFraction: 0.86), value: vm.history.map(\.id))
+            .animation(.spring(response: 0.4, dampingFraction: 0.86), value: vm.savedAccounts)
+            .animation(.spring(response: 0.36, dampingFraction: 0.84), value: vm.errorCode)
+            .animation(.spring(response: 0.36, dampingFraction: 0.84), value: vm.busy)
 
             if let prompt = vm.captcha {
                 CaptchaOverlay(prompt: prompt, vm: vm, theme: theme)
+                    .transition(.opacity)
             }
             if vm.successVisible {
                 SuccessOverlay(image: vm.previewImage, vm: vm, theme: theme)
+                    .transition(.opacity)
             }
             if vm.showUpdateDialog, let release = currentAvailableRelease(vm) {
                 UpdateOverlay(
@@ -153,11 +204,17 @@ struct ContentView: View {
                     onDismiss: vm.dismissUpdateDialog,
                     onSkip: vm.skipAvailableVersion
                 )
+                .transition(.opacity)
             }
             if vm.changelogVisible {
                 ChangelogOverlay(theme: theme, onDone: vm.dismissChangelog)
+                    .transition(.opacity)
             }
         }
+        .animation(.spring(response: 0.36, dampingFraction: 0.84), value: vm.captcha?.handle)
+        .animation(.spring(response: 0.36, dampingFraction: 0.84), value: vm.successVisible)
+        .animation(.easeOut(duration: 0.24), value: vm.showUpdateDialog)
+        .animation(.easeOut(duration: 0.24), value: vm.changelogVisible)
         .sheet(isPresented: $showPicker) {
             PhotoPicker { data in
                 showPicker = false
@@ -171,6 +228,26 @@ struct ContentView: View {
             SettingsView(vm: vm, themeMode: $themeMode)
         }
         .preferredColorScheme(preferredScheme)
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.46)) {
+                contentAppeared = true
+            }
+        }
+        .onChange(of: vm.successVisible) { visible in
+            if visible { HapticManager.shared.play(.success) }
+        }
+        .onChange(of: vm.errorCode) { code in
+            if code != nil { HapticManager.shared.play(.error) }
+        }
+        .onChange(of: vm.captcha?.handle) { handle in
+            if handle != nil { HapticManager.shared.play(.warning) }
+        }
+        .onChange(of: vm.showUpdateDialog) { show in
+            if show { HapticManager.shared.play(.medium) }
+        }
+        .onChange(of: vm.stage) { stage in
+            if vm.busy && stage > 0 { HapticManager.shared.play(.selection) }
+        }
     }
 
     private func hero(_ theme: AppTheme, onOpenSettings: @escaping () -> Void) -> some View {
@@ -181,7 +258,10 @@ struct ContentView: View {
                     .tracking(1.6)
                     .foregroundColor(theme.accent)
                 Spacer(minLength: 0)
-                Button(action: onOpenSettings) {
+                Button(action: {
+                    HapticManager.shared.play(.light)
+                    onOpenSettings()
+                }) {
                     Image(systemName: "gearshape.fill")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(theme.accent)
@@ -190,6 +270,7 @@ struct ContentView: View {
                         .clipShape(Circle())
                         .overlay(Circle().stroke(theme.outline, lineWidth: 1))
                 }
+                .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel("Cài đặt")
             }
             HStack(alignment: .center, spacing: 16) {
@@ -207,6 +288,8 @@ struct ContentView: View {
                         RoundedRectangle(cornerRadius: 24, style: .continuous)
                             .stroke(theme.outline, lineWidth: 1)
                     )
+                    .scaleEffect(contentAppeared ? 1 : 0.84)
+                    .rotationEffect(.degrees(contentAppeared ? 0 : -8))
                     .accessibilityLabel("Ảnh đại diện của ứng dụng")
             }
             Text("Đổi ảnh đại diện Garena. Gọn nhẹ, không cần cài thêm gì.")
@@ -246,6 +329,7 @@ struct ContentView: View {
                         .scaledToFill()
                         .frame(width: 96, height: 96)
                         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .transition(.scale(scale: 0.86).combined(with: .opacity))
                     VStack {
                         Spacer()
                         HStack {
@@ -258,10 +342,12 @@ struct ContentView: View {
                                     ProgressView()
                                         .scaleEffect(0.55)
                                         .tint(theme.onAccent)
+                                        .transition(.opacity)
                                 } else {
                                     Image(systemName: "square.and.pencil")
                                         .font(.system(size: 12, weight: .semibold))
                                         .foregroundColor(theme.onAccent)
+                                        .transition(.opacity)
                                 }
                             }
                             .padding(6)
@@ -270,16 +356,23 @@ struct ContentView: View {
                     .frame(width: 96, height: 96)
                 } else if vm.imageBusy {
                     ProgressView().tint(theme.accent)
+                        .transition(.opacity)
                 } else {
                     Image(systemName: "photo.on.rectangle")
                         .font(.system(size: 28))
                         .foregroundColor(theme.accent)
+                        .transition(.scale(scale: 0.8).combined(with: .opacity))
                 }
             }
             .frame(width: 96, height: 96)
+            .animation(.spring(response: 0.4, dampingFraction: 0.82), value: vm.previewImage != nil)
+            .animation(.easeInOut(duration: 0.2), value: vm.imageBusy)
             .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
             .onTapGesture {
-                if controlsEnabled { showPicker = true }
+                if controlsEnabled {
+                    HapticManager.shared.play(.light)
+                    showPicker = true
+                }
             }
             .accessibilityLabel(vm.imageReady ? "Đổi ảnh đại diện" : "Chọn ảnh đại diện")
             .accessibilityAddTraits(.isButton)
@@ -293,7 +386,12 @@ struct ContentView: View {
                     .font(.system(size: 13))
                     .foregroundColor(theme.secondary)
                     .lineLimit(2)
-                Button(action: { showPicker = true }) {
+                Button(action: {
+                    if controlsEnabled {
+                        HapticManager.shared.play(.light)
+                        showPicker = true
+                    }
+                }) {
                     HStack(spacing: 6) {
                         if vm.imageBusy {
                             ProgressView()
@@ -313,6 +411,7 @@ struct ContentView: View {
                     .background(theme.field)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
+                .buttonStyle(PressableButtonStyle())
                 .disabled(!controlsEnabled)
                 .padding(.top, 6)
             }
@@ -337,7 +436,12 @@ struct ContentView: View {
                         .foregroundColor(theme.secondary)
                 }
                 Spacer(minLength: 0)
-                Button(action: { vm.clearHistory() }) {
+                Button(action: {
+                    HapticManager.shared.play(.warning)
+                    withAnimation(.spring(response: 0.36, dampingFraction: 0.84)) {
+                        vm.clearHistory()
+                    }
+                }) {
                     Text("Xoá")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(theme.accent)
@@ -346,6 +450,7 @@ struct ContentView: View {
                         .background(theme.field)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
+                .buttonStyle(PressableButtonStyle())
                 .disabled(!enabled)
                 .opacity(enabled ? 1 : 0.5)
             }
@@ -354,7 +459,10 @@ struct ContentView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(vm.history) { item in
-                        Button(action: { vm.useHistoryImage(item.id) }) {
+                        Button(action: {
+                            HapticManager.shared.play(.selection)
+                            vm.useHistoryImage(item.id)
+                        }) {
                             Image(uiImage: item.image)
                                 .resizable()
                                 .scaledToFill()
@@ -365,12 +473,14 @@ struct ContentView: View {
                                         .stroke(theme.outline, lineWidth: 1)
                                 )
                         }
-                        .buttonStyle(PlainButtonStyle())
+                        .buttonStyle(PressableButtonStyle())
+                        .transition(.scale(scale: 0.8).combined(with: .opacity))
                         .disabled(!enabled)
                         .accessibilityLabel("Dùng lại ảnh đại diện đã lưu")
                     }
                 }
                 .padding(.horizontal, 16)
+                .animation(.spring(response: 0.36, dampingFraction: 0.82), value: vm.history.map(\.id))
             }
         }
         .padding(.top, 14)
@@ -396,7 +506,10 @@ struct ContentView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(vm.savedAccounts, id: \.self) { account in
-                                Button(action: { vm.selectSavedAccount(account) }) {
+                                Button(action: {
+                                    HapticManager.shared.play(.selection)
+                                    vm.selectSavedAccount(account)
+                                }) {
                                     HStack(spacing: 5) {
                                         Image(systemName: "person.fill")
                                             .font(.system(size: 11, weight: .semibold))
@@ -410,7 +523,8 @@ struct ContentView: View {
                                     .background(theme.field)
                                     .clipShape(Capsule())
                                 }
-                                .buttonStyle(PlainButtonStyle())
+                                .buttonStyle(PressableButtonStyle())
+                                .transition(.scale(scale: 0.85).combined(with: .opacity))
                                 .disabled(!enabled)
                             }
                         }
@@ -455,11 +569,17 @@ struct ContentView: View {
                 .submitLabel(.done)
                 .onSubmit { submit() }
                 .foregroundColor(theme.primary)
-                Button(action: { passwordVisible.toggle() }) {
+                Button(action: {
+                    HapticManager.shared.play(.selection)
+                    withAnimation(.easeInOut(duration: 0.18)) {
+                        passwordVisible.toggle()
+                    }
+                }) {
                     Image(systemName: passwordVisible ? "eye.slash" : "eye")
                         .foregroundColor(theme.secondary)
                         .frame(width: 28, height: 28)
                 }
+                .buttonStyle(PressableButtonStyle())
                 .disabled(!enabled)
                 .accessibilityLabel(passwordVisible ? "Ẩn mật khẩu" : "Hiện mật khẩu")
             }
@@ -491,6 +611,7 @@ struct ContentView: View {
                 .background(theme.accent)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             }
+            .buttonStyle(PressableButtonStyle())
             .disabled(vm.busy || vm.imageBusy)
             .opacity(vm.busy || vm.imageBusy ? 0.75 : 1)
             .padding(.horizontal, 16)
@@ -500,6 +621,7 @@ struct ContentView: View {
                 ProgressStepsView(stage: vm.stage, theme: theme)
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
     }
@@ -537,6 +659,7 @@ struct ContentView: View {
 
     private func submit() {
         focusedField = nil
+        HapticManager.shared.play(.light)
         vm.submit()
     }
 }
@@ -551,7 +674,10 @@ private struct CaptchaOverlay: View {
         ZStack {
             Color.black.opacity(0.45)
                 .ignoresSafeArea()
-                .onTapGesture { vm.cancelCaptcha() }
+                .onTapGesture {
+                    HapticManager.shared.play(.light)
+                    vm.cancelCaptcha()
+                }
 
             VStack(alignment: .leading, spacing: 0) {
                 Text("Xác minh Garena")
@@ -607,7 +733,10 @@ private struct CaptchaOverlay: View {
                 }
 
                 HStack(spacing: 10) {
-                    Button(action: { vm.cancelCaptcha() }) {
+                    Button(action: {
+                        HapticManager.shared.play(.light)
+                        vm.cancelCaptcha()
+                    }) {
                         Text("Hủy")
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(theme.primary)
@@ -616,9 +745,13 @@ private struct CaptchaOverlay: View {
                             .background(theme.field)
                             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
+                    .buttonStyle(PressableButtonStyle())
                     .disabled(vm.captchaBusy)
 
-                    Button(action: { vm.submitCaptcha() }) {
+                    Button(action: {
+                        HapticManager.shared.play(.medium)
+                        vm.submitCaptcha()
+                    }) {
                         HStack(spacing: 8) {
                             if vm.captchaBusy {
                                 ProgressView()
@@ -635,6 +768,7 @@ private struct CaptchaOverlay: View {
                         .background(theme.accent)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
+                    .buttonStyle(PressableButtonStyle())
                     .disabled(vm.captchaBusy)
                 }
                 .padding(.top, 16)
@@ -644,6 +778,10 @@ private struct CaptchaOverlay: View {
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .padding(.horizontal, 24)
             .frame(maxWidth: 420)
+            .overlayAppear()
+        }
+        .onChange(of: prompt.errorCode) { code in
+            if code != nil { HapticManager.shared.play(.error) }
         }
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
@@ -662,7 +800,10 @@ private struct SuccessOverlay: View {
         ZStack {
             Color.black.opacity(0.45)
                 .ignoresSafeArea()
-                .onTapGesture { vm.dismissSuccess() }
+                .onTapGesture {
+                    HapticManager.shared.play(.light)
+                    vm.dismissSuccess()
+                }
 
             VStack(alignment: .leading, spacing: 0) {
                 Text("Đã đổi avatar!")
@@ -700,7 +841,10 @@ private struct SuccessOverlay: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 16)
 
-                Button(action: { vm.dismissSuccess() }) {
+                Button(action: {
+                    HapticManager.shared.play(.light)
+                    vm.dismissSuccess()
+                }) {
                     Text("Xong")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(theme.onAccent)
@@ -709,6 +853,7 @@ private struct SuccessOverlay: View {
                         .background(theme.accent)
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
+                .buttonStyle(PressableButtonStyle())
                 .padding(.top, 18)
             }
             .padding(20)
@@ -716,6 +861,7 @@ private struct SuccessOverlay: View {
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .padding(.horizontal, 24)
             .frame(maxWidth: 420)
+            .overlayAppear()
         }
     }
 }
@@ -736,6 +882,8 @@ private struct SettingsView: View {
     @State private var showChangelog = false
     @State private var selectedIcon: AppIconOption = .defaultIcon
     @State private var showIconError = false
+    @AppStorage("haptic_enabled") private var hapticEnabled = true
+    @AppStorage("haptic_style") private var hapticStyle = HapticStyle.standard.rawValue
 
     private let options: [ThemeOption] = [
         ThemeOption(id: "system", title: "Theo hệ thống", hint: "Tự đổi sáng/tối theo cài đặt máy", icon: "circle.lefthalf.fill"),
@@ -773,6 +921,17 @@ private struct SettingsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 24)
                         .padding(.top, 6)
+                    sectionTitle("Phản hồi rung", theme: theme)
+                    hapticCard(theme)
+                    Text(HapticManager.shared.isSupported
+                        ? "Dùng Taptic Engine và Core Haptics để tạo kiểu rung riêng. Chạm một kiểu để chọn và cảm nhận ngay."
+                        : "Thiết bị này không hỗ trợ Taptic Engine; app dùng phản hồi rung hệ thống khi có.")
+                        .font(.system(size: 12))
+                        .foregroundColor(theme.secondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 6)
                     sectionTitle("Cập nhật", theme: theme)
                     updatesCard(theme)
                     sectionTitle("Ảnh & lịch sử", theme: theme)
@@ -795,8 +954,10 @@ private struct SettingsView: View {
             }
             if showChangelog {
                 ChangelogOverlay(theme: theme, onDone: { showChangelog = false })
+                    .transition(.opacity)
             }
         }
+        .animation(.easeOut(duration: 0.22), value: showChangelog)
         .preferredColorScheme(preferredScheme)
         .sheet(item: $legalDocument) { document in
             LegalDocumentView(document: document)
@@ -812,13 +973,18 @@ private struct SettingsView: View {
     }
 
     private func selectIcon(_ option: AppIconOption) {
+        HapticManager.shared.play(.selection)
         guard option != selectedIcon else { return }
         UIApplication.shared.setAlternateIconName(option.alternateName) { error in
             DispatchQueue.main.async {
                 if error == nil {
-                    selectedIcon = option
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.76)) {
+                        selectedIcon = option
+                    }
+                    HapticManager.shared.play(.success)
                 } else {
                     selectedIcon = AppIconOption.current
+                    HapticManager.shared.play(.error)
                     showIconError = true
                 }
             }
@@ -835,6 +1001,7 @@ private struct SettingsView: View {
                             .scaledToFill()
                             .frame(width: 42, height: 42)
                             .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                            .scaleEffect(selectedIcon == option ? 1.06 : 1)
                         Text(option.title)
                             .font(.system(size: 16, weight: .medium))
                             .foregroundColor(theme.primary)
@@ -842,12 +1009,13 @@ private struct SettingsView: View {
                         Image(systemName: selectedIcon == option ? "checkmark.circle.fill" : "circle")
                             .font(.system(size: 21))
                             .foregroundColor(selectedIcon == option ? theme.accent : theme.secondary.opacity(0.5))
+                            .scaleEffect(selectedIcon == option ? 1.08 : 1)
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(PlainButtonStyle())
+                .buttonStyle(PressableButtonStyle())
                 if index < AppIconOption.allCases.count - 1 {
                     Rectangle()
                         .fill(theme.outline)
@@ -860,11 +1028,114 @@ private struct SettingsView: View {
         .background(theme.card)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .padding(.horizontal, 12)
+        .animation(.spring(response: 0.32, dampingFraction: 0.76), value: selectedIcon)
+    }
+
+    private func hapticCard(_ theme: AppTheme) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Image(systemName: "iphone.radiowaves.left.and.right")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(theme.accent)
+                    .frame(width: 26)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Rung phản hồi")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(theme.primary)
+                    Text("Bật để cảm nhận phản hồi khi chọn, xoay ảnh, thành công hoặc lỗi.")
+                        .font(.system(size: 12))
+                        .foregroundColor(theme.secondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Toggle("", isOn: Binding(
+                    get: { hapticEnabled },
+                    set: { newValue in
+                        hapticEnabled = newValue
+                        if newValue { HapticManager.shared.play(.selection) }
+                    }
+                ))
+                .labelsHidden()
+                .tint(theme.accent)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+
+            if hapticEnabled {
+                divider(theme)
+                ForEach(Array(HapticStyle.allCases.enumerated()), id: \.element.id) { index, style in
+                    Button(action: {
+                        hapticStyle = style.rawValue
+                        HapticManager.shared.play(.selection)
+                    }) {
+                        HStack(spacing: 12) {
+                            Image(systemName: style.symbol)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundColor(hapticStyle == style.rawValue ? theme.accent : theme.secondary)
+                                .frame(width: 26)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(style.title)
+                                    .font(.system(size: 16, weight: .medium))
+                                    .foregroundColor(theme.primary)
+                                Text(style.detail)
+                                    .font(.system(size: 12))
+                                    .foregroundColor(theme.secondary)
+                            }
+                            Spacer(minLength: 8)
+                            Image(systemName: hapticStyle == style.rawValue ? "checkmark.circle.fill" : "circle")
+                                .font(.system(size: 21))
+                                .foregroundColor(hapticStyle == style.rawValue ? theme.accent : theme.secondary.opacity(0.5))
+                                .scaleEffect(hapticStyle == style.rawValue ? 1.08 : 1)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 11)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                    if index < HapticStyle.allCases.count - 1 {
+                        divider(theme)
+                    }
+                }
+                divider(theme)
+                Button(action: {
+                    HapticManager.shared.play(.success)
+                }) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "play.circle.fill")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(theme.accent)
+                            .frame(width: 26)
+                        Text("Thử kiểu rung hiện tại")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(theme.primary)
+                        Spacer(minLength: 8)
+                        Image(systemName: "waveform")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(theme.secondary)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 13)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableButtonStyle())
+                .transition(.opacity)
+            }
+        }
+        .padding(.vertical, 6)
+        .background(theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.horizontal, 12)
+        .animation(.spring(response: 0.34, dampingFraction: 0.84), value: hapticEnabled)
+        .animation(.spring(response: 0.3, dampingFraction: 0.76), value: hapticStyle)
     }
 
     private func header(_ theme: AppTheme) -> some View {
         HStack(spacing: 8) {
-            Button(action: { dismiss() }) {
+            Button(action: {
+                HapticManager.shared.play(.light)
+                dismiss()
+            }) {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(theme.primary)
@@ -873,6 +1144,7 @@ private struct SettingsView: View {
                     .clipShape(Circle())
                     .overlay(Circle().stroke(theme.outline, lineWidth: 1))
             }
+            .buttonStyle(PressableButtonStyle())
             .accessibilityLabel("Quay lại")
             Text("Cài đặt")
                 .font(.system(size: 28, weight: .bold))
@@ -898,12 +1170,18 @@ private struct SettingsView: View {
         VStack(spacing: 0) {
             ForEach(options.indices, id: \.self) { index in
                 let option = options[index]
-                Button(action: { themeMode = option.id }) {
+                Button(action: {
+                    HapticManager.shared.play(.selection)
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        themeMode = option.id
+                    }
+                }) {
                     HStack(spacing: 12) {
                         Image(systemName: option.icon)
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundColor(themeMode == option.id ? theme.accent : theme.secondary)
                             .frame(width: 26)
+                            .scaleEffect(themeMode == option.id ? 1.08 : 1)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(option.title)
                                 .font(.system(size: 16, weight: .medium))
@@ -918,12 +1196,13 @@ private struct SettingsView: View {
                         Image(systemName: themeMode == option.id ? "checkmark.circle.fill" : "circle")
                             .font(.system(size: 21))
                             .foregroundColor(themeMode == option.id ? theme.accent : theme.secondary.opacity(0.5))
+                            .scaleEffect(themeMode == option.id ? 1.08 : 1)
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(PlainButtonStyle())
+                .buttonStyle(PressableButtonStyle())
                 if index < options.count - 1 {
                     Rectangle()
                         .fill(theme.outline)
@@ -936,11 +1215,15 @@ private struct SettingsView: View {
         .background(theme.card)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .padding(.horizontal, 12)
+        .animation(.spring(response: 0.3, dampingFraction: 0.76), value: themeMode)
     }
 
     private func updatesCard(_ theme: AppTheme) -> some View {
         VStack(spacing: 0) {
-            Button(action: { vm.checkForUpdates(manual: true) }) {
+            Button(action: {
+                HapticManager.shared.play(.light)
+                vm.checkForUpdates(manual: true)
+            }) {
                 HStack(spacing: 12) {
                     Image(systemName: "arrow.triangle.2.circlepath")
                         .font(.system(size: 15, weight: .semibold))
@@ -969,12 +1252,13 @@ private struct SettingsView: View {
                 .padding(.vertical, 14)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(PlainButtonStyle())
+            .buttonStyle(PressableButtonStyle())
             .disabled(isCheckingUpdate)
 
             if let release = currentAvailableRelease(vm) {
                 divider(theme)
                 Button(action: {
+                    HapticManager.shared.play(.light)
                     let url = release.releaseUrl.isEmpty ? (release.apkUrl ?? "") : release.releaseUrl
                     openExternalURL(url)
                 }) {
@@ -995,12 +1279,15 @@ private struct SettingsView: View {
                     .padding(.vertical, 14)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(PlainButtonStyle())
+                .buttonStyle(PressableButtonStyle())
             }
 
             divider(theme)
 
-            Button(action: { showChangelog = true }) {
+            Button(action: {
+                HapticManager.shared.play(.light)
+                showChangelog = true
+            }) {
                 HStack(spacing: 12) {
                     Image(systemName: "list.bullet.rectangle")
                         .font(.system(size: 15, weight: .semibold))
@@ -1023,7 +1310,7 @@ private struct SettingsView: View {
                 .padding(.vertical, 14)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(PlainButtonStyle())
+            .buttonStyle(PressableButtonStyle())
         }
         .padding(.vertical, 6)
         .background(theme.card)
@@ -1061,7 +1348,12 @@ private struct SettingsView: View {
 
             divider(theme)
 
-            Button(action: { vm.clearHistory() }) {
+            Button(action: {
+                HapticManager.shared.play(.warning)
+                withAnimation(.spring(response: 0.36, dampingFraction: 0.84)) {
+                    vm.clearHistory()
+                }
+            }) {
                 Text("Xoá lịch sử ảnh")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(vm.history.isEmpty ? theme.secondary.opacity(0.6) : theme.accent)
@@ -1070,7 +1362,7 @@ private struct SettingsView: View {
                     .padding(.vertical, 14)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(PlainButtonStyle())
+            .buttonStyle(PressableButtonStyle())
             .disabled(vm.history.isEmpty)
         }
         .padding(.vertical, 6)
@@ -1128,22 +1420,32 @@ private struct SettingsView: View {
                                 .foregroundColor(theme.primary)
                                 .lineLimit(1)
                             Spacer(minLength: 8)
-                            Button(action: { vm.removeSavedAccount(account) }) {
+                            Button(action: {
+                                HapticManager.shared.play(.warning)
+                                withAnimation(.spring(response: 0.34, dampingFraction: 0.84)) {
+                                    vm.removeSavedAccount(account)
+                                }
+                            }) {
                                 Image(systemName: "xmark.circle.fill")
                                     .font(.system(size: 19))
                                     .foregroundColor(theme.secondary)
                             }
-                            .buttonStyle(PlainButtonStyle())
+                            .buttonStyle(PressableButtonStyle())
                             .accessibilityLabel("Xoá \(account)")
                         }
                     }
-                    Button(action: { vm.clearSavedAccounts() }) {
+                    Button(action: {
+                        HapticManager.shared.play(.warning)
+                        withAnimation(.spring(response: 0.34, dampingFraction: 0.84)) {
+                            vm.clearSavedAccounts()
+                        }
+                    }) {
                         Text("Xoá tất cả tên đã lưu")
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundColor(theme.accent)
                             .padding(.top, 4)
                     }
-                    .buttonStyle(PlainButtonStyle())
+                    .buttonStyle(PressableButtonStyle())
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1214,7 +1516,10 @@ private struct SettingsView: View {
 
             divider(theme)
 
-            Button(action: { legalDocument = .privacy }) {
+            Button(action: {
+                HapticManager.shared.play(.light)
+                legalDocument = .privacy
+            }) {
                 HStack(spacing: 12) {
                     Image(systemName: "hand.raised.fill")
                         .font(.system(size: 15, weight: .semibold))
@@ -1237,11 +1542,14 @@ private struct SettingsView: View {
                 .padding(.vertical, 14)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(PlainButtonStyle())
+            .buttonStyle(PressableButtonStyle())
 
             divider(theme)
 
-            Button(action: { legalDocument = .license }) {
+            Button(action: {
+                HapticManager.shared.play(.light)
+                legalDocument = .license
+            }) {
                 HStack(spacing: 12) {
                     Image(systemName: "doc.text.fill")
                         .font(.system(size: 15, weight: .semibold))
@@ -1264,7 +1572,7 @@ private struct SettingsView: View {
                 .padding(.vertical, 14)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(PlainButtonStyle())
+            .buttonStyle(PressableButtonStyle())
 
             divider(theme)
 
@@ -1333,7 +1641,7 @@ private struct ErrorBannerView: View {
                         .background(theme.card)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
-                .buttonStyle(PlainButtonStyle())
+                .buttonStyle(PressableButtonStyle())
             }
         }
         .padding(.horizontal, 14)
@@ -1342,13 +1650,19 @@ private struct ErrorBannerView: View {
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .padding(.horizontal, 16)
         .padding(.top, 14)
+        .animation(.easeInOut(duration: 0.2), value: copied)
     }
 
     private func copyDiagnostics() {
+        HapticManager.shared.play(.snap)
         UIPasteboard.general.string = vm.buildDiagnostics(code: code, message: errorMessage(code))
-        copied = true
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.78)) {
+            copied = true
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
-            copied = false
+            withAnimation(.easeInOut(duration: 0.2)) {
+                copied = false
+            }
         }
     }
 }
@@ -1375,9 +1689,19 @@ private struct ProgressStepsView: View {
                 let done = stage >= 4 || stage > step.id
                 let active = (stage == step.id && stage < 4) || (stage < 1 && step.id == 1)
                 HStack(spacing: 8) {
-                    Image(systemName: done ? "checkmark.circle.fill" : (active ? "circle.inset.filled" : "circle"))
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(done || active ? theme.accent : theme.secondary.opacity(0.6))
+                    ZStack {
+                        Image(systemName: active ? "circle.inset.filled" : "circle")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(done || active ? theme.accent : theme.secondary.opacity(0.6))
+                        if done {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundColor(theme.accent)
+                                .transition(.scale.combined(with: .opacity))
+                        }
+                    }
+                    .frame(width: 18, height: 18)
+                    .scaleEffect(active ? 1.1 : 1)
                     Text(step.title)
                         .font(.system(size: 13, weight: active ? .semibold : .regular))
                         .foregroundColor(done || active ? theme.primary : theme.secondary)
@@ -1388,6 +1712,7 @@ private struct ProgressStepsView: View {
         .padding(14)
         .background(theme.card)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .animation(.spring(response: 0.32, dampingFraction: 0.72), value: stage)
     }
 }
 
@@ -1431,10 +1756,15 @@ private struct CropView: View {
             }
             .padding(.vertical, 8)
             if vm.imageBusy {
-                Color.black.opacity(0.35).ignoresSafeArea()
-                ProgressView().tint(theme.accent)
+                Color.black.opacity(0.35)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+                ProgressView()
+                    .tint(theme.accent)
+                    .transition(.opacity)
             }
         }
+        .animation(.easeInOut(duration: 0.22), value: vm.imageBusy)
     }
 
     private func header(_ theme: AppTheme) -> some View {
@@ -1447,6 +1777,7 @@ private struct CropView: View {
                     .background(theme.field)
                     .clipShape(Circle())
             }
+            .buttonStyle(PressableButtonStyle())
             .accessibilityLabel("Hủy")
             Text("Cắt ảnh đại diện")
                 .font(.system(size: 22, weight: .bold))
@@ -1500,7 +1831,11 @@ private struct CropView: View {
     private func controls(_ theme: AppTheme) -> some View {
         HStack(spacing: 10) {
             Button(action: {
-                rotation = (rotation + 90) % 360
+                guard !vm.imageBusy else { return }
+                HapticManager.shared.play(.rotate)
+                withAnimation(.spring(response: 0.34, dampingFraction: 0.8)) {
+                    rotation = (rotation + 90) % 360
+                }
             }) {
                 HStack(spacing: 6) {
                     Image(systemName: "rotate.right")
@@ -1514,7 +1849,7 @@ private struct CropView: View {
                 .background(theme.card)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
-            .buttonStyle(PlainButtonStyle())
+            .buttonStyle(PressableButtonStyle())
             .disabled(vm.imageBusy)
 
             Button(action: resetTransform) {
@@ -1530,7 +1865,7 @@ private struct CropView: View {
                 .background(theme.card)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
-            .buttonStyle(PlainButtonStyle())
+            .buttonStyle(PressableButtonStyle())
             .disabled(vm.imageBusy)
         }
         .padding(.horizontal, 16)
@@ -1547,7 +1882,7 @@ private struct CropView: View {
                     .background(theme.field)
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
-            .buttonStyle(PlainButtonStyle())
+            .buttonStyle(PressableButtonStyle())
             .disabled(vm.imageBusy)
 
             Button(action: confirm) {
@@ -1559,28 +1894,34 @@ private struct CropView: View {
                     .background(theme.accent)
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
-            .buttonStyle(PlainButtonStyle())
+            .buttonStyle(PressableButtonStyle())
             .disabled(vm.imageBusy)
         }
         .padding(.horizontal, 16)
     }
 
     private func resetTransform() {
-        zoom = 1
-        zoomStart = 1
-        offset = .zero
-        offsetStart = .zero
-        rotation = 0
+        guard !vm.imageBusy else { return }
+        HapticManager.shared.play(.light)
+        withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
+            zoom = 1
+            zoomStart = 1
+            offset = .zero
+            offsetStart = .zero
+            rotation = 0
+        }
     }
 
     private func cancel() {
         if vm.imageBusy { return }
+        HapticManager.shared.play(.light)
         vm.cancelCrop()
         dismiss()
     }
 
     private func confirm() {
         if vm.imageBusy { return }
+        HapticManager.shared.play(.snap)
         vm.confirmCrop(
             zoom: zoom,
             offsetX: offset.width,
@@ -1600,7 +1941,10 @@ private struct UpdateOverlay: View {
         ZStack {
             Color.black.opacity(0.45)
                 .ignoresSafeArea()
-                .onTapGesture(perform: onDismiss)
+                .onTapGesture {
+                    HapticManager.shared.play(.light)
+                    onDismiss()
+                }
 
             VStack(alignment: .leading, spacing: 0) {
                 Text("Đã có phiên bản mới")
@@ -1627,6 +1971,7 @@ private struct UpdateOverlay: View {
 
                 if !release.releaseUrl.isEmpty {
                     Button(action: {
+                        HapticManager.shared.play(.light)
                         openExternalURL(release.releaseUrl)
                         onDismiss()
                     }) {
@@ -1638,11 +1983,14 @@ private struct UpdateOverlay: View {
                             .background(theme.accent)
                             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }
-                    .buttonStyle(PlainButtonStyle())
+                    .buttonStyle(PressableButtonStyle())
                     .padding(.top, 16)
                 }
 
-                Button(action: onDismiss) {
+                Button(action: {
+                    HapticManager.shared.play(.light)
+                    onDismiss()
+                }) {
                     Text("Để sau")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(theme.primary)
@@ -1651,17 +1999,20 @@ private struct UpdateOverlay: View {
                         .background(theme.field)
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
-                .buttonStyle(PlainButtonStyle())
+                .buttonStyle(PressableButtonStyle())
                 .padding(.top, 10)
 
-                Button(action: onSkip) {
+                Button(action: {
+                    HapticManager.shared.play(.selection)
+                    onSkip()
+                }) {
                     Text("Bỏ qua phiên bản này")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(theme.secondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                 }
-                .buttonStyle(PlainButtonStyle())
+                .buttonStyle(PressableButtonStyle())
                 .padding(.top, 4)
             }
             .padding(20)
@@ -1669,6 +2020,7 @@ private struct UpdateOverlay: View {
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .padding(.horizontal, 24)
             .frame(maxWidth: 420)
+            .overlayAppear()
         }
     }
 }
@@ -1681,7 +2033,10 @@ private struct ChangelogOverlay: View {
         ZStack {
             Color.black.opacity(0.45)
                 .ignoresSafeArea()
-                .onTapGesture(perform: onDone)
+                .onTapGesture {
+                    HapticManager.shared.play(.light)
+                    onDone()
+                }
 
             VStack(alignment: .leading, spacing: 0) {
                 Text("Có gì mới")
@@ -1700,7 +2055,10 @@ private struct ChangelogOverlay: View {
                 }
                 .frame(maxHeight: 300)
                 .padding(.top, 12)
-                Button(action: onDone) {
+                Button(action: {
+                    HapticManager.shared.play(.light)
+                    onDone()
+                }) {
                     Text("Xong")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(theme.onAccent)
@@ -1709,7 +2067,7 @@ private struct ChangelogOverlay: View {
                         .background(theme.accent)
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
-                .buttonStyle(PlainButtonStyle())
+                .buttonStyle(PressableButtonStyle())
                 .padding(.top, 14)
             }
             .padding(20)
@@ -1717,6 +2075,7 @@ private struct ChangelogOverlay: View {
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .padding(.horizontal, 24)
             .frame(maxWidth: 420)
+            .overlayAppear()
         }
     }
 }
@@ -1737,7 +2096,10 @@ private struct LegalDocumentView: View {
                         .foregroundColor(theme.primary)
                         .lineLimit(2)
                     Spacer(minLength: 12)
-                    Button(action: { dismiss() }) {
+                    Button(action: {
+                        HapticManager.shared.play(.light)
+                        dismiss()
+                    }) {
                         Text("Xong")
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundColor(theme.accent)
@@ -1746,7 +2108,7 @@ private struct LegalDocumentView: View {
                             .background(theme.field)
                             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
-                    .buttonStyle(PlainButtonStyle())
+                    .buttonStyle(PressableButtonStyle())
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 20)

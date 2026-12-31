@@ -9,20 +9,37 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -41,6 +58,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,6 +81,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -83,6 +102,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.hoanqnguyen292.garanaavatar.AppIconPreset
@@ -138,6 +158,61 @@ private enum class LegalDocument {
     License,
 }
 
+private enum class AppScreen {
+    Home,
+    Settings,
+    Legal,
+    Crop,
+}
+
+@Composable
+private fun Modifier.pressClickable(
+    enabled: Boolean = true,
+    role: Role? = null,
+    onClick: () -> Unit,
+): Modifier {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && enabled) 0.96f else 1f,
+        animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
+        label = "pressScale",
+    )
+    return this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .clickable(
+            interactionSource = interactionSource,
+            indication = LocalIndication.current,
+            enabled = enabled,
+            role = role,
+            onClick = onClick,
+        )
+}
+
+@Composable
+private fun Modifier.reveal(
+    visible: Boolean,
+    delayMillis: Int = 0,
+    offsetY: Dp = 14.dp,
+): Modifier {
+    val progress by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = 420,
+            delayMillis = delayMillis,
+            easing = FastOutSlowInEasing,
+        ),
+        label = "reveal",
+    )
+    return this.graphicsLayer {
+        alpha = progress
+        translationY = (1f - progress) * offsetY.toPx()
+    }
+}
+
 @Composable
 fun AvatarApp(
     vm: MainViewModel,
@@ -190,148 +265,223 @@ fun AvatarApp(
         }
     }
 
+    val homeListState = rememberLazyListState()
+    var contentEntered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        contentEntered = true
+    }
+    val screen = when {
+        vm.cropSession != null -> AppScreen.Crop
+        legalDocument != null -> AppScreen.Legal
+        showSettings -> AppScreen.Settings
+        else -> AppScreen.Home
+    }
+
     ScaffoldContainer {
-        Box(
+        AnimatedContent(
+            targetState = screen,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(it),
-        ) {
-            val cropSession = vm.cropSession
-            val currentLegal = legalDocument
-            when {
-                cropSession != null -> CropScreen(
-                    vm = vm,
-                    session = cropSession,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxHeight()
-                        .widthIn(max = 560.dp)
-                        .fillMaxWidth(),
-                )
-                currentLegal != null -> LegalDocScreen(
-                    document = currentLegal,
-                    onBack = { legalDocument = null },
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxHeight()
-                        .widthIn(max = 560.dp)
-                        .fillMaxWidth(),
-                )
-                showSettings -> SettingsScreen(
-                    vm = vm,
-                    themeMode = themeMode,
-                    onThemeModeChange = onThemeModeChange,
-                    appIcon = appIcon,
-                    onAppIconChange = onAppIconChange,
-                    onBack = { showSettings = false },
-                    onOpenSource = { openUrl(SOURCE_URL) },
-                    onOpenPrivacy = { legalDocument = LegalDocument.Privacy },
-                    onOpenLicense = { legalDocument = LegalDocument.License },
-                    onOpenUrl = openUrl,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxHeight()
-                        .widthIn(max = 560.dp)
-                        .fillMaxWidth(),
-                )
-                else -> LazyColumn(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxHeight()
-                        .widthIn(max = 560.dp)
-                        .fillMaxWidth()
-                        .imePadding(),
-                    contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
-                ) {
-                    item(key = "hero") {
-                        HeroHeader(onOpenSettings = { showSettings = true })
-                    }
-                    item(key = "avatar_section") {
-                        SmallTitle(text = stringResource(R.string.section_avatar))
-                        AvatarPickerCard(
-                            enabled = controlsEnabled,
-                            imageBusy = vm.imageBusy,
-                            imageReady = vm.imageReady,
-                            previewImage = vm.previewImage,
-                            launchPicker = launchPicker,
-                        )
-                    }
-                    if (vm.history.isNotEmpty()) {
-                        item(key = "history_section") {
-                            HistorySection(vm = vm, enabled = controlsEnabled)
-                        }
-                    }
-                    item(key = "account_section") {
-                        SmallTitle(text = stringResource(R.string.section_account))
-                        AccountCard(
-                            vm = vm,
-                            enabled = controlsEnabled,
-                            passwordVisible = passwordVisible,
-                            onTogglePassword = { passwordVisible = !passwordVisible },
-                            passwordFocus = passwordFocus,
-                        )
-                    }
-                    item(key = "error") {
-                        AnimatedVisibility(
-                            visible = vm.errorCode != null,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically(),
-                        ) {
-                            ErrorBanner(vm = vm, code = vm.errorCode)
-                        }
-                    }
-                    item(key = "submit") {
-                        Spacer(Modifier.height(18.dp))
-                        val stageLabel = if (vm.stage in 1..4) {
-                            stringResource(stageLabelRes(vm.stage))
-                        } else {
-                            stringResource(R.string.action_submitting)
-                        }
-                        Button(
-                            onClick = {
-                                keyboardController?.hide()
-                                focusManager.clearFocus()
-                                vm.submit()
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            enabled = controlsEnabled,
-                            cornerRadius = 20.dp,
-                            colors = ButtonDefaults.buttonColorsPrimary(),
-                            insideMargin = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
-                        ) {
-                            if (vm.busy) {
-                                InfiniteProgressIndicator(
-                                    color = colors.onPrimary,
-                                    size = 20.dp,
-                                    strokeWidth = 2.dp,
-                                    orbitingDotSize = 2.dp,
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Text(
-                                    text = stageLabel,
-                                    style = MiuixTheme.textStyles.button.copy(fontWeight = FontWeight.SemiBold),
-                                )
-                            } else {
-                                Text(
-                                    text = stringResource(R.string.action_submit),
-                                    style = MiuixTheme.textStyles.button.copy(fontWeight = FontWeight.SemiBold),
-                                )
-                            }
-                        }
-                        if (vm.busy) {
-                            ProgressSteps(
-                                stage = vm.stage,
+            transitionSpec = {
+                val forward = targetState.ordinal > initialState.ordinal
+                val enter = slideInHorizontally(
+                    animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+                    initialOffsetX = { width -> if (forward) width / 5 else -width / 5 },
+                ) + fadeIn(animationSpec = tween(durationMillis = 220, delayMillis = 30))
+                val exit = slideOutHorizontally(
+                    animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+                    targetOffsetX = { width -> if (forward) -width / 8 else width / 8 },
+                ) + fadeOut(animationSpec = tween(durationMillis = 150))
+                enter togetherWith exit
+            },
+            label = "screenTransition",
+        ) { target ->
+            Box(modifier = Modifier.fillMaxSize()) {
+                when (target) {
+                    AppScreen.Crop -> {
+                        val cropSession = vm.cropSession
+                        if (cropSession != null) {
+                            CropScreen(
+                                vm = vm,
+                                session = cropSession,
                                 modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .fillMaxHeight()
+                                    .widthIn(max = 560.dp)
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp)
-                                    .padding(top = 12.dp),
+                                    .background(colors.surface),
                             )
                         }
                     }
-                    item(key = "footer") {
-                        Footer(onOpenSource = { openUrl(SOURCE_URL) })
+                    AppScreen.Legal -> {
+                        val currentLegal = legalDocument
+                        if (currentLegal != null) {
+                            LegalDocScreen(
+                                document = currentLegal,
+                                onBack = { legalDocument = null },
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .fillMaxHeight()
+                                    .widthIn(max = 560.dp)
+                                    .fillMaxWidth()
+                                    .background(colors.surface),
+                            )
+                        }
+                    }
+                    AppScreen.Settings -> SettingsScreen(
+                        vm = vm,
+                        themeMode = themeMode,
+                        onThemeModeChange = onThemeModeChange,
+                        appIcon = appIcon,
+                        onAppIconChange = onAppIconChange,
+                        onBack = { showSettings = false },
+                        onOpenSource = { openUrl(SOURCE_URL) },
+                        onOpenPrivacy = { legalDocument = LegalDocument.Privacy },
+                        onOpenLicense = { legalDocument = LegalDocument.License },
+                        onOpenUrl = openUrl,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxHeight()
+                            .widthIn(max = 560.dp)
+                            .fillMaxWidth()
+                            .background(colors.surface),
+                    )
+                    AppScreen.Home -> LazyColumn(
+                        state = homeListState,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxHeight()
+                            .widthIn(max = 560.dp)
+                            .fillMaxWidth()
+                            .imePadding(),
+                        contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
+                    ) {
+                        item(key = "hero") {
+                            Box(Modifier.reveal(contentEntered, delayMillis = 0)) {
+                                HeroHeader(
+                                    entered = contentEntered,
+                                    onOpenSettings = { showSettings = true },
+                                )
+                            }
+                        }
+                        item(key = "avatar_section") {
+                            Column(Modifier.reveal(contentEntered, delayMillis = 70)) {
+                                SmallTitle(text = stringResource(R.string.section_avatar))
+                                AvatarPickerCard(
+                                    enabled = controlsEnabled,
+                                    imageBusy = vm.imageBusy,
+                                    imageReady = vm.imageReady,
+                                    previewImage = vm.previewImage,
+                                    launchPicker = launchPicker,
+                                )
+                            }
+                        }
+                        if (vm.history.isNotEmpty()) {
+                            item(key = "history_section") {
+                                Box(
+                                    modifier = Modifier
+                                        .animateItem()
+                                        .reveal(contentEntered, delayMillis = 110),
+                                ) {
+                                    HistorySection(vm = vm, enabled = controlsEnabled)
+                                }
+                            }
+                        }
+                        item(key = "account_section") {
+                            Column(Modifier.reveal(contentEntered, delayMillis = 130)) {
+                                SmallTitle(text = stringResource(R.string.section_account))
+                                AccountCard(
+                                    vm = vm,
+                                    enabled = controlsEnabled,
+                                    passwordVisible = passwordVisible,
+                                    onTogglePassword = { passwordVisible = !passwordVisible },
+                                    passwordFocus = passwordFocus,
+                                )
+                            }
+                        }
+                        item(key = "error") {
+                            AnimatedVisibility(
+                                visible = vm.errorCode != null,
+                                enter = fadeIn() + expandVertically(),
+                                exit = fadeOut() + shrinkVertically(),
+                            ) {
+                                ErrorBanner(vm = vm, code = vm.errorCode)
+                            }
+                        }
+                        item(key = "submit") {
+                            Column(Modifier.reveal(contentEntered, delayMillis = 190)) {
+                                Spacer(Modifier.height(18.dp))
+                                val stageLabel = if (vm.stage in 1..4) {
+                                    stringResource(stageLabelRes(vm.stage))
+                                } else {
+                                    stringResource(R.string.action_submitting)
+                                }
+                                Button(
+                                    onClick = {
+                                        keyboardController?.hide()
+                                        focusManager.clearFocus()
+                                        vm.submit()
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp),
+                                    enabled = controlsEnabled,
+                                    cornerRadius = 20.dp,
+                                    colors = ButtonDefaults.buttonColorsPrimary(),
+                                    insideMargin = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+                                ) {
+                                    Crossfade(
+                                        targetState = vm.busy,
+                                        animationSpec = tween(durationMillis = 180),
+                                        label = "submitBusy",
+                                    ) { busy ->
+                                        if (busy) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                InfiniteProgressIndicator(
+                                                    color = colors.onPrimary,
+                                                    size = 20.dp,
+                                                    strokeWidth = 2.dp,
+                                                    orbitingDotSize = 2.dp,
+                                                )
+                                                Spacer(Modifier.width(10.dp))
+                                                Text(
+                                                    text = stageLabel,
+                                                    style = MiuixTheme.textStyles.button.copy(
+                                                        fontWeight = FontWeight.SemiBold,
+                                                    ),
+                                                )
+                                            }
+                                        } else {
+                                            Text(
+                                                text = stringResource(R.string.action_submit),
+                                                style = MiuixTheme.textStyles.button.copy(
+                                                    fontWeight = FontWeight.SemiBold,
+                                                ),
+                                            )
+                                        }
+                                    }
+                                }
+                                AnimatedVisibility(
+                                    visible = vm.busy,
+                                    enter = fadeIn(tween(220)) + expandVertically(tween(280)),
+                                    exit = fadeOut(tween(150)) + shrinkVertically(tween(240)),
+                                ) {
+                                    ProgressSteps(
+                                        stage = vm.stage,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp)
+                                            .padding(top = 12.dp),
+                                    )
+                                }
+                            }
+                        }
+                        item(key = "footer") {
+                            Box(Modifier.reveal(contentEntered, delayMillis = 250)) {
+                                Footer(onOpenSource = { openUrl(SOURCE_URL) })
+                            }
+                        }
                     }
                 }
             }
@@ -354,7 +504,11 @@ fun AvatarApp(
             summary = stringResource(R.string.success_summary),
             onDismissRequest = { vm.dismissSuccess() },
         ) {
-            SuccessDialogContent(preview = vm.previewImage, onDone = vm::dismissSuccess)
+            SuccessDialogContent(
+                preview = vm.previewImage,
+                visible = vm.successVisible,
+                onDone = vm::dismissSuccess,
+            )
         }
 
         val availableRelease = (vm.updateStatus as? UpdateStatus.Available)?.release
@@ -397,8 +551,18 @@ private fun ScaffoldContainer(content: @Composable (PaddingValues) -> Unit) {
 }
 
 @Composable
-private fun HeroHeader(onOpenSettings: () -> Unit) {
+private fun HeroHeader(entered: Boolean, onOpenSettings: () -> Unit) {
     val colors = MiuixTheme.colorScheme
+    val avatarScale by animateFloatAsState(
+        targetValue = if (entered) 1f else 0.84f,
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow),
+        label = "heroAvatarScale",
+    )
+    val avatarRotation by animateFloatAsState(
+        targetValue = if (entered) 0f else -8f,
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow),
+        label = "heroAvatarRotation",
+    )
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -438,6 +602,11 @@ private fun HeroHeader(onOpenSettings: () -> Unit) {
                 contentDescription = stringResource(R.string.hero_avatar_description),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
+                    .graphicsLayer {
+                        scaleX = avatarScale
+                        scaleY = avatarScale
+                        rotationZ = avatarRotation
+                    }
                     .size(78.dp)
                     .clip(avatarShape)
                     .border(1.dp, colors.outline, avatarShape),
@@ -498,13 +667,43 @@ private fun AvatarPickerCard(
                 contentAlignment = Alignment.Center,
             ) {
                 val currentPreview = previewImage
-                if (currentPreview != null) {
-                    Image(
-                        bitmap = currentPreview,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
+                Crossfade(
+                    targetState = currentPreview to imageBusy,
+                    modifier = Modifier.fillMaxSize(),
+                    animationSpec = tween(durationMillis = 240),
+                    label = "avatarPreview",
+                ) { previewState ->
+                    val image = previewState.first
+                    val busy = previewState.second
+                    Box(
                         modifier = Modifier.fillMaxSize(),
-                    )
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (image != null) {
+                            Image(
+                                bitmap = image,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        } else if (busy) {
+                            InfiniteProgressIndicator(
+                                color = colors.primary,
+                                size = 26.dp,
+                                strokeWidth = 2.dp,
+                                orbitingDotSize = 2.dp,
+                            )
+                        } else {
+                            Icon(
+                                imageVector = MiuixIcons.Photos,
+                                contentDescription = null,
+                                tint = colors.primary,
+                                modifier = Modifier.size(30.dp),
+                            )
+                        }
+                    }
+                }
+                if (currentPreview != null) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
@@ -514,36 +713,28 @@ private fun AvatarPickerCard(
                             .background(colors.primary),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (imageBusy) {
-                            InfiniteProgressIndicator(
-                                color = colors.onPrimary,
-                                size = 14.dp,
-                                strokeWidth = 1.5.dp,
-                                orbitingDotSize = 1.5.dp,
-                            )
-                        } else {
-                            Icon(
-                                imageVector = MiuixIcons.Edit,
-                                contentDescription = null,
-                                tint = colors.onPrimary,
-                                modifier = Modifier.size(14.dp),
-                            )
+                        Crossfade(
+                            targetState = imageBusy,
+                            animationSpec = tween(durationMillis = 150),
+                            label = "previewBusyBadge",
+                        ) { busy ->
+                            if (busy) {
+                                InfiniteProgressIndicator(
+                                    color = colors.onPrimary,
+                                    size = 14.dp,
+                                    strokeWidth = 1.5.dp,
+                                    orbitingDotSize = 1.5.dp,
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = MiuixIcons.Edit,
+                                    contentDescription = null,
+                                    tint = colors.onPrimary,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                            }
                         }
                     }
-                } else if (imageBusy) {
-                    InfiniteProgressIndicator(
-                        color = colors.primary,
-                        size = 26.dp,
-                        strokeWidth = 2.dp,
-                        orbitingDotSize = 2.dp,
-                    )
-                } else {
-                    Icon(
-                        imageVector = MiuixIcons.Photos,
-                        contentDescription = null,
-                        tint = colors.primary,
-                        modifier = Modifier.size(30.dp),
-                    )
                 }
             }
             Spacer(Modifier.width(16.dp))
@@ -647,10 +838,11 @@ private fun HistorySection(vm: MainViewModel, enabled: Boolean) {
                     contentDescription = stringResource(R.string.history_item_description),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
+                        .animateItem()
                         .size(68.dp)
                         .clip(shape)
                         .border(1.dp, colors.outline, shape)
-                        .clickable(
+                        .pressClickable(
                             enabled = enabled,
                             role = Role.Button,
                             onClick = { vm.useHistoryImage(item.id) },
@@ -696,7 +888,7 @@ private fun AccountCard(
                             .widthIn(max = 190.dp)
                             .clip(RoundedCornerShape(999.dp))
                             .background(colors.secondaryContainer)
-                            .clickable(
+                            .pressClickable(
                                 enabled = enabled,
                                 role = Role.Button,
                                 onClick = { vm.selectSavedAccount(account) },
@@ -855,27 +1047,35 @@ private fun ErrorBanner(vm: MainViewModel, code: String?) {
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
-                    .clickable(role = Role.Button) {
+                    .pressClickable(role = Role.Button) {
                         copyToClipboard(context, vm.buildDiagnostics(codeText, message))
                         copied = true
                     }
                     .padding(horizontal = 8.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = if (copied) MiuixIcons.Ok else MiuixIcons.Copy,
-                    contentDescription = null,
-                    tint = colors.onErrorContainer,
-                    modifier = Modifier.size(14.dp),
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = stringResource(
-                        if (copied) R.string.diagnostics_copied else R.string.diagnostics_copy,
-                    ),
-                    style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.SemiBold),
-                    color = colors.onErrorContainer,
-                )
+                Crossfade(
+                    targetState = copied,
+                    animationSpec = tween(durationMillis = 180),
+                    label = "diagnosticsCopied",
+                ) { isCopied ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = if (isCopied) MiuixIcons.Ok else MiuixIcons.Copy,
+                            contentDescription = null,
+                            tint = colors.onErrorContainer,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(
+                                if (isCopied) R.string.diagnostics_copied else R.string.diagnostics_copy,
+                            ),
+                            style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.SemiBold),
+                            color = colors.onErrorContainer,
+                        )
+                    }
+                }
             }
         }
     }
@@ -904,6 +1104,22 @@ private fun ProgressSteps(stage: Int, modifier: Modifier = Modifier) {
             steps.forEach { (step, labelRes) ->
                 val completed = stage >= MainViewModel.STAGE_DONE || stage > step
                 val current = stage == step
+                val active = completed || current
+                val indicatorColor by animateColorAsState(
+                    targetValue = if (active) colors.primary else colors.secondaryContainer,
+                    animationSpec = tween(durationMillis = 260),
+                    label = "stepIndicatorColor",
+                )
+                val indicatorScale by animateFloatAsState(
+                    targetValue = if (current && !completed) 1.12f else 1f,
+                    animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
+                    label = "stepIndicatorScale",
+                )
+                val labelColor by animateColorAsState(
+                    targetValue = if (active) colors.onSurfaceContainer else colors.onSurfaceContainerVariant,
+                    animationSpec = tween(durationMillis = 220),
+                    label = "stepLabelColor",
+                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -912,26 +1128,37 @@ private fun ProgressSteps(stage: Int, modifier: Modifier = Modifier) {
                 ) {
                     Box(
                         modifier = Modifier
+                            .graphicsLayer {
+                                scaleX = indicatorScale
+                                scaleY = indicatorScale
+                            }
                             .size(22.dp)
                             .clip(CircleShape)
-                            .background(
-                                if (completed || current) colors.primary else colors.secondaryContainer,
-                            ),
+                            .background(indicatorColor),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (completed) {
-                            Icon(
-                                imageVector = MiuixIcons.Ok,
-                                contentDescription = null,
-                                tint = colors.onPrimary,
-                                modifier = Modifier.size(14.dp),
-                            )
-                        } else {
-                            Text(
-                                text = step.toString(),
-                                style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
-                                color = if (current) colors.onPrimary else colors.onSurfaceContainerVariant,
-                            )
+                        AnimatedContent(
+                            targetState = completed,
+                            transitionSpec = {
+                                (fadeIn(tween(180)) + scaleIn(initialScale = 0.6f)) togetherWith
+                                    (fadeOut(tween(120)) + scaleOut(targetScale = 0.6f))
+                            },
+                            label = "stepCompleted",
+                        ) { done ->
+                            if (done) {
+                                Icon(
+                                    imageVector = MiuixIcons.Ok,
+                                    contentDescription = null,
+                                    tint = colors.onPrimary,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                            } else {
+                                Text(
+                                    text = step.toString(),
+                                    style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
+                                    color = if (current) colors.onPrimary else colors.onSurfaceContainerVariant,
+                                )
+                            }
                         }
                     }
                     Spacer(Modifier.width(10.dp))
@@ -942,10 +1169,14 @@ private fun ProgressSteps(stage: Int, modifier: Modifier = Modifier) {
                         } else {
                             MiuixTheme.textStyles.body2
                         },
-                        color = if (completed || current) colors.onSurfaceContainer else colors.onSurfaceContainerVariant,
+                        color = labelColor,
                         modifier = Modifier.weight(1f),
                     )
-                    if (current && !completed) {
+                    AnimatedVisibility(
+                        visible = current && !completed,
+                        enter = fadeIn(tween(200)) + scaleIn(initialScale = 0.7f),
+                        exit = fadeOut(tween(140)) + scaleOut(targetScale = 0.7f),
+                    ) {
                         InfiniteProgressIndicator(
                             color = colors.primary,
                             size = 14.dp,
@@ -988,7 +1219,7 @@ private fun Footer(onOpenSource: () -> Unit) {
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(12.dp))
-                .clickable(role = Role.Button, onClick = onOpenSource)
+                .pressClickable(role = Role.Button, onClick = onOpenSource)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1379,7 +1610,7 @@ private fun SettingsActionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .pressClickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1427,10 +1658,15 @@ private fun AppIconOptionRow(
     onClick: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
+    val previewScale by animateFloatAsState(
+        targetValue = if (selected) 1.06f else 1f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
+        label = "appIconPreviewScale",
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .pressClickable(role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1439,6 +1675,10 @@ private fun AppIconOptionRow(
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
+                .graphicsLayer {
+                    scaleX = previewScale
+                    scaleY = previewScale
+                }
                 .size(42.dp)
                 .clip(RoundedCornerShape(11.dp)),
         )
@@ -1461,18 +1701,33 @@ private fun ThemeOptionRow(
     onClick: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
+    val iconTint by animateColorAsState(
+        targetValue = if (selected) colors.primary else colors.onSurfaceContainerVariant,
+        animationSpec = tween(durationMillis = 220),
+        label = "themeIconTint",
+    )
+    val iconScale by animateFloatAsState(
+        targetValue = if (selected) 1.08f else 1f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
+        label = "themeIconScale",
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .pressClickable(role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = MiuixIcons.Theme,
             contentDescription = null,
-            tint = if (selected) colors.primary else colors.onSurfaceContainerVariant,
-            modifier = Modifier.size(22.dp),
+            tint = iconTint,
+            modifier = Modifier
+                .graphicsLayer {
+                    scaleX = iconScale
+                    scaleY = iconScale
+                }
+                .size(22.dp),
         )
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -1601,6 +1856,30 @@ private fun LegalDocScreen(
 }
 
 @Composable
+private fun BoxScope.CropBusyOverlay(visible: Boolean) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(200)),
+        exit = fadeOut(tween(150)),
+        modifier = Modifier.matchParentSize(),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.45f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            InfiniteProgressIndicator(
+                color = Color.White,
+                size = 30.dp,
+                strokeWidth = 2.5.dp,
+                orbitingDotSize = 2.5.dp,
+            )
+        }
+    }
+}
+
+@Composable
 private fun CropScreen(
     vm: MainViewModel,
     session: CropSession,
@@ -1611,6 +1890,11 @@ private fun CropScreen(
     var offsetX by remember(session) { mutableStateOf(0f) }
     var offsetY by remember(session) { mutableStateOf(0f) }
     var rotation by remember(session) { mutableStateOf(0) }
+    val animatedRotation by animateFloatAsState(
+        targetValue = rotation.toFloat(),
+        animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
+        label = "cropRotation",
+    )
 
     fun clampOffset(x: Float, y: Float, z: Float, r: Int): Pair<Float, Float> {
         val w = session.bitmap.width.toFloat()
@@ -1699,7 +1983,7 @@ private fun CropScreen(
                         left = side / 2f + offsetX * side,
                         top = side / 2f + offsetY * side,
                     )
-                    rotate(degrees = rotation.toFloat(), pivot = Offset.Zero)
+                    rotate(degrees = animatedRotation, pivot = Offset.Zero)
                     scale(scaleX = scale, scaleY = scale, pivot = Offset.Zero)
                     translate(left = -w / 2f, top = -h / 2f)
                 }) {
@@ -1721,21 +2005,7 @@ private fun CropScreen(
                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()),
                 )
             }
-            if (vm.imageBusy) {
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .background(Color.Black.copy(alpha = 0.45f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    InfiniteProgressIndicator(
-                        color = Color.White,
-                        size = 30.dp,
-                        strokeWidth = 2.5.dp,
-                        orbitingDotSize = 2.5.dp,
-                    )
-                }
-            }
+            CropBusyOverlay(visible = vm.imageBusy)
         }
         Spacer(Modifier.height(14.dp))
         Row(
@@ -1827,15 +2097,28 @@ private fun CaptchaDialogContent(prompt: CaptchaPrompt, vm: MainViewModel) {
                 .background(Color.White),
             contentAlignment = Alignment.Center,
         ) {
-            Image(
-                bitmap = prompt.image,
-                contentDescription = stringResource(R.string.captcha_image_description),
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(72.dp)
-                    .padding(horizontal = 14.dp),
-            )
+            Crossfade(
+                targetState = prompt.image,
+                modifier = Modifier.fillMaxWidth(),
+                animationSpec = tween(durationMillis = 220),
+                label = "captchaImage",
+            ) { image ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(72.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        bitmap = image,
+                        contentDescription = stringResource(R.string.captcha_image_description),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 14.dp),
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(14.dp))
         TextField(
@@ -1861,14 +2144,24 @@ private fun CaptchaDialogContent(prompt: CaptchaPrompt, vm: MainViewModel) {
             ),
         )
         val errorCode = prompt.errorCode
-        if (errorCode != null) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(errorMessageRes(errorCode)),
-                color = colors.error,
-                style = MiuixTheme.textStyles.body2,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
+        AnimatedContent(
+            targetState = errorCode,
+            transitionSpec = {
+                fadeIn(tween(180)) togetherWith fadeOut(tween(120))
+            },
+            label = "captchaError",
+        ) { code ->
+            if (code != null) {
+                Column {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(errorMessageRes(code)),
+                        color = colors.error,
+                        style = MiuixTheme.textStyles.body2,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(16.dp))
         Row(
@@ -1917,8 +2210,22 @@ private fun CaptchaDialogContent(prompt: CaptchaPrompt, vm: MainViewModel) {
 }
 
 @Composable
-private fun SuccessDialogContent(preview: ImageBitmap?, onDone: () -> Unit) {
+private fun SuccessDialogContent(preview: ImageBitmap?, visible: Boolean, onDone: () -> Unit) {
     val colors = MiuixTheme.colorScheme
+    var appeared by remember { mutableStateOf(false) }
+    LaunchedEffect(visible) {
+        appeared = visible
+    }
+    val previewScale by animateFloatAsState(
+        targetValue = if (appeared) 1f else 0.82f,
+        animationSpec = spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessMediumLow),
+        label = "successPreviewScale",
+    )
+    val previewAlpha by animateFloatAsState(
+        targetValue = if (appeared) 1f else 0f,
+        animationSpec = tween(durationMillis = 220),
+        label = "successPreviewAlpha",
+    )
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1930,6 +2237,11 @@ private fun SuccessDialogContent(preview: ImageBitmap?, onDone: () -> Unit) {
                 contentDescription = stringResource(R.string.success_preview_description),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
+                    .graphicsLayer {
+                        scaleX = previewScale
+                        scaleY = previewScale
+                        alpha = previewAlpha
+                    }
                     .size(112.dp)
                     .clip(shape)
                     .border(2.dp, colors.outline, shape),
